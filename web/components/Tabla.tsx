@@ -1,9 +1,10 @@
 "use client";
-// Tabla de DESIGN.md con lo que pide Jacobo: total al final, orden por columna y "Copiar
-// como números". En el celular se vuelve lista: la primera columna en negrita y el resto
+// Tabla de DESIGN.md con lo que pide Jacobo: total al final, orden por columna, "Copiar
+// como números" y "Descargar Excel" (un .xlsx con los números como números, D-068). En el celular se vuelve lista: la primera columna en negrita y el resto
 // debajo, cada dato con su nombre.
 import { useMemo, useState } from "react";
-import { copiarComoNumeros, miles, pesos } from "@/lib/formato";
+import { copiarComoNumeros, hoyBogota, miles, pesos } from "@/lib/formato";
+import { descargarXlsx, type Celda } from "@/lib/xlsx";
 import { Icono } from "./Iconos";
 
 export type Columna<F> = {
@@ -19,9 +20,9 @@ const fmt = (tipo: Columna<unknown>["tipo"], v: string | number | null) => {
   return String(v);
 };
 
-export function Tabla<F>({ titulo, columnas, filas, clave, alTocar, avisar, vacio = "No hay datos para este período." }: {
+export function Tabla<F>({ titulo, columnas, filas, clave, alTocar, avisar, vacio = "No hay datos para este período.", archivo }: {
   titulo: string; columnas: Columna<F>[]; filas: F[]; clave: (f: F) => string; alTocar?: (f: F) => void;
-  avisar?: (t: string) => void; vacio?: string;
+  avisar?: (t: string) => void; vacio?: string; archivo?: string;
 }) {
   const [orden, setOrden] = useState<{ clave: string; asc: boolean } | null>(null);
   const ordenadas = useMemo(() => {
@@ -50,6 +51,18 @@ export function Tabla<F>({ titulo, columnas, filas, clave, alTocar, avisar, vaci
     avisar?.(ok ? "Copiado. Péguelo en Excel." : "El navegador no dejó copiar.");
   }
 
+  // El mismo contenido que se ve (en el orden que se ve), con el total al final.
+  function descargar() {
+    const celda = (c: Columna<F>, v: string | number | null): Celda =>
+      v == null || v === "" ? null : c.tipo && c.tipo !== "texto" ? Math.round(Number(v)) : String(v);
+    const datos: Celda[][] = [columnas.map((c) => c.titulo + (c.tipo === "porcentaje" ? " (%)" : "")),
+      ...ordenadas.map((f) => columnas.map((c) => celda(c, c.valor(f))))];
+    if (hayTotal) datos.push(columnas.map((c, i) => (i === 0 ? "Total" : celda(c, totales[i]))));
+    const nombre = (archivo ?? titulo).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9 _-]+/g, "").trim().replace(/\s+/g, "-");
+    descargarXlsx(`Tino-${nombre}-${hoyBogota()}`, titulo, datos);
+    avisar?.("Excel descargado.");
+  }
+
   function ordenar(c: string) {
     setOrden((o) => (o?.clave === c ? { clave: c, asc: !o.asc } : { clave: c, asc: false }));
   }
@@ -59,6 +72,7 @@ export function Tabla<F>({ titulo, columnas, filas, clave, alTocar, avisar, vaci
     <section className="m-tabla" aria-label={titulo}>
       <div className="m-tabla-barra">
         <button className="boton texto compacto" onClick={copiar} data-recorrido="copiar"><Icono id="copiar" />Copiar como números</button>
+        <button className="boton texto compacto" onClick={descargar}><Icono id="excel" />Descargar Excel</button>
       </div>
       <div className="m-tabla-escritorio caja">
         <table>

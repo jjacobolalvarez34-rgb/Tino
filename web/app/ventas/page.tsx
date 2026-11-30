@@ -1,7 +1,8 @@
 "use client";
 import { textoDeError } from "@/lib/supabase";
 // Ventas: ranking por persona y por punto, con ticket promedio, facturas, cumplimiento de
-// la meta y la comparación con el período anterior del mismo largo.
+// la meta y la comparación con el período anterior del mismo largo. «Metas» muestra a TODAS las
+// personas (activas o no, hayan vendido o no) con su meta y su cumplimiento (docs/MAPA.md).
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -36,7 +37,7 @@ function Ventas() {
   const t = config.textos;
   const router = useRouter();
   const [rango, setRango] = useState<[string, string] | null>(null);
-  const [vista, setVista] = useState<"personas" | "puntos">("personas");
+  const [vista, setVista] = useState<"personas" | "puntos" | "metas">("personas");
   const [gente, setGente] = useState<Persona[]>([]);
   const [puntos, setPuntos] = useState<Record<string, string>>({});
   const [d, setD] = useState<Datos | null>(null);
@@ -106,6 +107,19 @@ function Ventas() {
     }).sort((a, b) => b.venta - a.venta);
   }, [d, rango, puntos, t.Punto]);
 
+  // Todas las personas, siempre: la que no vendió sale con venta 0 y la que no tiene meta, «sin meta».
+  const filasMetas = useMemo(() => {
+    if (!d || !rango) return [];
+    const ahora = porPersona(d.venta);
+    return gente.map((g) => {
+      const venta = ahora.get(g.id)?.venta ?? 0;
+      const meta = metaDelPeriodo(d.metas, rango[0], rango[1], (m) => m.asesora_id === g.id);
+      return { id: g.id, nombre: g.nombre, estado: g.activa ? "Activa" : "Inactiva",
+               puntos: g.puntos.filter((a) => !a.hasta || a.hasta >= rango[0]).map((a) => puntos[a.punto_id]).filter(Boolean).join(", "),
+               venta, meta: meta || null, cumplimiento: meta ? pct(venta, meta) : null, falta: meta ? Math.max(0, meta - venta) : null };
+    }).sort((a, b) => (b.cumplimiento ?? -1) - (a.cumplimiento ?? -1) || b.venta - a.venta || a.nombre.localeCompare(b.nombre, "es"));
+  }, [d, rango, gente, puntos]);
+
   const tot: Totales | null = d ? totales(d.venta) : null;
   const totAntes = d ? totales(d.antes) : null;
   const metaTotal = d && rango ? metaDelPeriodo(d.metas, rango[0], rango[1], (m) => !m.asesora_id) : 0;
@@ -153,9 +167,25 @@ function Ventas() {
         <div className="m-segmentos m-segmentos-chicos" role="group" aria-label="Ver por" data-recorrido="ventas-vista">
           <button className="m-segmento" aria-pressed={vista === "personas"} onClick={() => setVista("personas")}>Por {t.persona}</button>
           <button className="m-segmento" aria-pressed={vista === "puntos"} onClick={() => setVista("puntos")}>Por {t.punto}</button>
+          <button className="m-segmento" aria-pressed={vista === "metas"} onClick={() => setVista("metas")}>Metas</button>
         </div>
         <div data-recorrido="ventas-tabla">
-        {vista === "personas" ? (
+        {vista === "metas" ? (
+          <Tabla titulo={`Cumplimiento de meta por ${t.persona}`} archivo={`metas-${rango?.[0].slice(0, 7) ?? ""}`} avisar={avisar}
+            clave={(f) => f.id} filas={filasMetas} vacio={`Todavía no hay ${t.personas}.`}
+            alTocar={(f) => router.push(`/equipo?p=${f.id}`)} columnas={[
+              { clave: "nombre", titulo: t.Persona, valor: (f) => f.nombre,
+                mostrar: (f) => <span className="m-celda-persona"><Avatar id={f.id} nombre={f.nombre} tamano={32} /><b>{f.nombre}</b></span> },
+              { clave: "estado", titulo: "Estado", valor: (f) => f.estado,
+                mostrar: (f) => <span className={"chip " + (f.estado === "Activa" ? "c-ok" : "c-neu")}>{f.estado}</span> },
+              { clave: "puntos", titulo: t.Puntos, valor: (f) => f.puntos || "—" },
+              { clave: "venta", titulo: "Venta", tipo: "pesos", valor: (f) => f.venta, total: "suma" },
+              { clave: "meta", titulo: "Meta", tipo: "pesos", valor: (f) => f.meta, total: "suma",
+                mostrar: (f) => (f.meta ? pesos(f.meta) : <span className="m-sin-datos">Sin meta</span>) },
+              { clave: "cumplimiento", titulo: "Cumpl.", tipo: "porcentaje", valor: (f) => f.cumplimiento },
+              { clave: "falta", titulo: "Le falta", tipo: "pesos", valor: (f) => f.falta, total: "suma" },
+            ]} />
+        ) : vista === "personas" ? (
           <Tabla titulo={`Ranking por ${t.persona}`} avisar={avisar} clave={(f) => f.id} filas={filasPersonas}
             alTocar={(f) => router.push(f.id === SIN_PERSONA ? "/archivos" : `/equipo?p=${f.id}`)} columnas={[
               { clave: "nombre", titulo: t.Persona, valor: (f) => f.nombre,
