@@ -52,7 +52,8 @@ class Lector(unittest.TestCase):
         self.assertEqual(cobros, [{"fila_origen": 3, "terminal": "TIENDA UNO",
                                    "fecha": "2026-10-30", "hora": 14, "punto": "Punto 1", "proveedor": "bold",
                                    "franquicia": None, "bruto": 100000, "comision": 2990,
-                                   "retenciones": 1827, "prestamo": 0, "neto": 95183}])
+                                   "retenciones": 1827, "retefuente": 1500, "reteiva": 286, "reteica": 41,
+                                   "prestamo": 0, "neto": 95183}])
         self.assertEqual(len(avisos), 2)
 
     def test_datafono_ignorado_no_cuenta_ni_avisa(self):
@@ -96,7 +97,8 @@ class Lector(unittest.TestCase):
         self.assertEqual(cobros, [{"fila_origen": 2, "terminal": "11",
                                    "fecha": "2026-10-30", "hora": None, "punto": "Punto 3", "proveedor": "redeban",
                                    "franquicia": "VISA", "bruto": 100000, "comision": 2500,
-                                   "retenciones": 1826, "prestamo": 0, "neto": 95674}])
+                                   "retenciones": 1826, "retefuente": 1500, "reteiva": 285, "reteica": 41,
+                                   "prestamo": 0, "neto": 95674}])
         self.assertIn("99", avisos[0])
 
     def test_reversion_de_redeban_resta(self):

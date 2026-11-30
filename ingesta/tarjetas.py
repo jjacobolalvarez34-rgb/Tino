@@ -177,6 +177,8 @@ def leer_bold(ruta, puntos):
                        bruto=_pesos(celda("total")),
                        comision=None if None in comisiones else sum(comisiones),
                        retenciones=None if None in partes else sum(partes),
+                       # El desglose tal como viene en la liquidación (0016): Tino no lo calcula.
+                       retefuente=partes[0], reteiva=partes[1], reteica=partes[2],
                        prestamo=_pesos(celda("prestamo")) if col["prestamo"] else 0,
                        neto=_pesos(celda("deposito")))
         if cobro:
@@ -223,6 +225,9 @@ def leer_redeban(ruta, puntos):
                        bruto=bruto,
                        comision=None if comision is None else signo * abs(comision),
                        retenciones=None if None in partes else signo * sum(abs(p) for p in partes),
+                       retefuente=None if partes[0] is None else signo * abs(partes[0]),
+                       reteiva=None if partes[1] is None else signo * abs(partes[1]),
+                       reteica=None if partes[2] is None else signo * abs(partes[2]),
                        prestamo=0, neto=_pesos(celda("neto")))
         if cobro:
             cobros.append(cobro)

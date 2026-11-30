@@ -192,7 +192,8 @@ def _tarjetas(ruta, emp):
             "punto_id": emp.id_por_nombre[c["punto"]],
             "terminal_id": emp.terminal_id.get((c["proveedor"], str(c["terminal"]).strip().upper())),
             "franquicia": c["franquicia"], "bruto": c["bruto"], "comision": c["comision"],
-            "retenciones": c["retenciones"], "prestamo": c["prestamo"]})
+            "retenciones": c["retenciones"], "prestamo": c["prestamo"],
+            "retefuente": c.get("retefuente"), "reteiva": c.get("reteiva"), "reteica": c.get("reteica")})
     fechas = [c["fecha"] for c in cobros]
     return {"movimientos": movimientos, "desde": min(fechas), "hasta": max(fechas)}, avisos
 
