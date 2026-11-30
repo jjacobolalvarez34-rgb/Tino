@@ -32,7 +32,7 @@ const PRINCIPAL = [
   { ruta: "/caja", texto: "Caja", icono: "caja" },
 ];
 const MAS = [
-  { ruta: "/caja", texto: "Caja del día", icono: "caja" },
+  { ruta: "/caja/reportes", texto: "Reportes de caja", icono: "excel" },
   { ruta: "/resumen", texto: "Lo que necesita atención", icono: "revisar" },
   { ruta: "/transferencias", texto: "Transferencias", icono: "transf" },
   { ruta: "/sin-origen", texto: "Sin origen", icono: "buscar" },

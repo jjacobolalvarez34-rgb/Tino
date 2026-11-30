@@ -67,6 +67,7 @@ function Caja() {
     <>
       <header className="m-encabezado">
         <h1>Caja</h1>
+        <Link href="/caja/reportes" className="boton texto compacto" style={{ alignSelf: "flex-start" }}><Icono id="excel" />Reportes de caja: cuadre por día y comisiones</Link>
         <div className="m-periodo" role="group" aria-label="Día">
           <button className="m-icono-boton" onClick={() => setDia(correrDias(dia_, -1))} aria-label="Día anterior"><Icono id="izquierda" /></button>
           <span className="m-periodo-texto">{fecha(dia_)}</span>

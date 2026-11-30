@@ -362,3 +362,6 @@ span.t-ok svg.icono,span.t-mal svg.icono{width:16px;height:16px;vertical-align:-
 .m-agregar-indicador{flex-wrap:wrap}
 .m-agregar-indicador select{height:44px;border:1px solid var(--color-borde);border-radius:10px;padding:0 var(--esp-2);background:var(--color-superficie);max-width:100%}
 .m-plantilla{padding:var(--esp-4);border:1px dashed var(--color-marca);border-radius:12px;background:var(--color-marca-suave)}
+
+/* Selector suelto (filtros de reportes) */
+.m-select{height:44px;border:1px solid var(--color-borde);border-radius:10px;padding:0 var(--esp-3);background:var(--color-superficie);max-width:100%;align-self:flex-start}

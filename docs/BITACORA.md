@@ -15,6 +15,25 @@ Dudas:
 -
 ```
 
+## 2026-11-29 · Reportes de administración (paso 3 del plan, en pausa)
+
+Hecho:
+- Descargar Excel en todas las tablas (web/lib/xlsx.ts, sin librerías).
+- Ventas › Metas (todas las personas, activas o no) y Ventas › Productos (venta por producto, un punto o todos).
+- Caja › Reportes de caja (/caja/reportes): cuadre por punto y día, y comisiones y retenciones de datáfonos
+  con filtro Bold o Redeban. En Más, «Reportes de caja» reemplaza la entrada repetida «Caja del día».
+- 0016: retefuente, reteIVA y reteICA desglosados (solo la primera vez, no se reescriben) y tres funciones de
+  reporte. Aplicada en tino-pruebas. El lector de Bold y Redeban entrega el desglose (17 pruebas en verde).
+- 0017: venta por producto rápida (la de 0016 tardaba más de 8 s: revisaba el permiso de cada venta por cada
+  producto). 482 pruebas de permisos en verde. **Falta aplicarla en tino-pruebas.**
+- Demo: tests/demo/sembrar_caja.py (productos, medios, noviembre de caja y Bold, todo inventado).
+
+Sigue:
+- Aplicar 0017 en tino-pruebas (--desde 0017) y repetir tests/demo/capturas_reportes.mjs. Ese guion busca
+  títulos de tabla que no son texto visible: cambiar sus comprobaciones por textos de columnas.
+- Ordenar el menú (Caja con pestañas, Configuración) y luego catálogo con secciones.
+- Producción: "conexion" sigue vacía en produccion.json.
+
 ## 2026-11-27 (2) · Arranca el paso 3 del plan (pausado por el límite de uso)
 
 - Producción: "conexion" sigue vacía en produccion.json; no se aplicaron migraciones.

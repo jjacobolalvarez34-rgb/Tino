@@ -16,6 +16,7 @@ import { puntos as leerPuntos } from "@/lib/datos";
 import { anterior, hoy, mesDe, metaDelPeriodo, metas, personas, porPersona, ticket, totales, ultimaFecha, ventas,
   type Meta, type Persona, type Totales, type VentaDia } from "@/lib/equipo";
 import { fecha, nombreMes, pesos } from "@/lib/formato";
+import { ventaProducto, type VentaProducto } from "@/lib/reportes";
 
 export default function PaginaVentas() {
   return <Marco><Ventas /></Marco>;
@@ -37,7 +38,9 @@ function Ventas() {
   const t = config.textos;
   const router = useRouter();
   const [rango, setRango] = useState<[string, string] | null>(null);
-  const [vista, setVista] = useState<"personas" | "puntos" | "metas">("personas");
+  const [vista, setVista] = useState<"personas" | "puntos" | "metas" | "productos">("personas");
+  const [productos, setProductos] = useState<VentaProducto[] | null>(null);
+  const [puntoProd, setPuntoProd] = useState("");
   const [gente, setGente] = useState<Persona[]>([]);
   const [puntos, setPuntos] = useState<Record<string, string>>({});
   const [d, setD] = useState<Datos | null>(null);
@@ -58,6 +61,13 @@ function Ventas() {
     Promise.all([ventas(...rango), ventas(ad, ah), metas(...rango)])
       .then(([venta, antes, ms]) => setD({ venta, antes, metas: ms })).catch((e) => setError(textoDeError(e)));
   }, [rango, version]);
+
+  // Venta por producto: solo cuando se abre esa vista (ninguna pantalla carga de más).
+  useEffect(() => {
+    if (vista !== "productos" || !rango) return;
+    setProductos(null);
+    ventaProducto(...rango).then(setProductos).catch((e) => setError(textoDeError(e)));
+  }, [vista, rango, version]);
 
   // La primera vez, el recorrido de Ventas sale cuando ya hay datos en pantalla.
   useEffect(() => {
@@ -106,6 +116,21 @@ function Ventas() {
         cumplimiento: meta ? pct(v.venta, meta) : null, cambio: cambio(v.venta, antes.get(id)?.venta ?? 0) };
     }).sort((a, b) => b.venta - a.venta);
   }, [d, rango, puntos, t.Punto]);
+
+  // Por producto: un punto, o todos sumados.
+  const filasProductos = useMemo(() => {
+    if (!productos) return [];
+    const m = new Map<string, { id: string; producto: string; puntos: Set<string>; cantidad: number; valor: number; descuento: number; regalos: number }>();
+    for (const f of productos) {
+      if (puntoProd && f.punto_id !== puntoProd) continue;
+      const k = f.producto_id ?? "texto:" + f.producto.toLowerCase();
+      const x = m.get(k) ?? { id: k, producto: f.producto, puntos: new Set<string>(), cantidad: 0, valor: 0, descuento: 0, regalos: 0 };
+      x.puntos.add(f.punto_id); x.cantidad += Number(f.cantidad); x.valor += Number(f.valor);
+      x.descuento += Number(f.descuento); x.regalos += Number(f.regalos);
+      m.set(k, x);
+    }
+    return [...m.values()].sort((a, b) => b.valor - a.valor);
+  }, [productos, puntoProd]);
 
   // Todas las personas, siempre: la que no vendió sale con venta 0 y la que no tiene meta, «sin meta».
   const filasMetas = useMemo(() => {
@@ -168,9 +193,31 @@ function Ventas() {
           <button className="m-segmento" aria-pressed={vista === "personas"} onClick={() => setVista("personas")}>Por {t.persona}</button>
           <button className="m-segmento" aria-pressed={vista === "puntos"} onClick={() => setVista("puntos")}>Por {t.punto}</button>
           <button className="m-segmento" aria-pressed={vista === "metas"} onClick={() => setVista("metas")}>Metas</button>
+          <button className="m-segmento" aria-pressed={vista === "productos"} onClick={() => setVista("productos")}>Productos</button>
         </div>
+        {vista === "productos" && (
+          <select className="m-select" aria-label={`Ver un ${t.punto}`} value={puntoProd} onChange={(e) => setPuntoProd(e.target.value)}>
+            <option value="">Todos los {t.puntos} (sumados)</option>
+            {Object.entries(puntos).map(([id, n]) => <option key={id} value={id}>{n}</option>)}
+          </select>
+        )}
         <div data-recorrido="ventas-tabla">
-        {vista === "metas" ? (
+        {vista === "productos" ? (
+          !productos ? <div className="m-esqueleto" style={{ height: 200 }} /> : (
+          <Tabla titulo={`Venta por producto${puntoProd ? " · " + (puntos[puntoProd] ?? "") : ""}`}
+            archivo={`productos-${rango?.[0].slice(0, 7) ?? ""}${puntoProd ? "-" + (puntos[puntoProd] ?? "") : ""}`}
+            avisar={avisar} clave={(f) => f.id} filas={filasProductos}
+            vacio="No hay venta por producto en este mes. Sale del Excel del día (la tabla de productos) o de la venta de Tino."
+            columnas={[
+              { clave: "producto", titulo: "Producto", valor: (f) => f.producto,
+                mostrar: (f) => <>{f.producto}{f.id.startsWith("texto:") && <span className="m-sin-datos"> · sin reconocer</span>}</> },
+              ...(puntoProd ? [] : [{ clave: "puntos", titulo: t.Puntos, tipo: "numero" as const, valor: (f: (typeof filasProductos)[number]) => f.puntos.size }]),
+              { clave: "cantidad", titulo: "Unidades", tipo: "numero", valor: (f) => f.cantidad, total: "suma" },
+              { clave: "valor", titulo: "Venta", tipo: "pesos", valor: (f) => f.valor, total: "suma" },
+              { clave: "descuento", titulo: "Descuentos", tipo: "pesos", valor: (f) => f.descuento, total: "suma" },
+              { clave: "regalos", titulo: "Regalos", tipo: "numero", valor: (f) => f.regalos, total: "suma" },
+            ]} />)
+        ) : vista === "metas" ? (
           <Tabla titulo={`Cumplimiento de meta por ${t.persona}`} archivo={`metas-${rango?.[0].slice(0, 7) ?? ""}`} avisar={avisar}
             clave={(f) => f.id} filas={filasMetas} vacio={`Todavía no hay ${t.personas}.`}
             alTocar={(f) => router.push(`/equipo?p=${f.id}`)} columnas={[
