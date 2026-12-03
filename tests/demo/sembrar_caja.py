@@ -4,7 +4,8 @@ los reportes se vean: un catálogo corto de productos, medios de pago, los días
 ayer en los 4 puntos (venta por producto, pagos por medio, gastos y cuadre, algunos con descuadre)
 y la liquidación de Bold con su comisión y retenciones desglosadas.
 
-Corre después de sembrar_demo.py. Se puede repetir: los archivos ya cargados no entran dos veces.
+Corre después de sembrar_demo.py. Se puede repetir: la huella de cada archivo no depende del día en que
+se corre, y si ya hay un archivo cargado con el mismo nombre no se vuelve a cargar.
 Uso: python tests/demo/sembrar_caja.py <archivo de contraseñas fuera del repo>
 """
 import datetime as dt
@@ -45,6 +46,24 @@ def main():
     if not leer("medio_pago", "select=id&limit=1"):
         crear("medio_pago", [{"empresa_id": EMPRESA, "codigo": c, "nombre": n, "tipo": t} for c, n, t in MEDIOS])
     prod = {p["codigo"]: p["id"] for p in leer("producto", "select=id,codigo")}
+
+    # Catálogo (0019): tres secciones, el orden y el precio de cada producto, si todavía no lo tienen.
+    if leer("seccion_producto", "select=id&limit=1") is not None:
+        secciones = {s["nombre"]: s["id"] for s in leer("seccion_producto", "select=id,nombre")}
+        for orden, nombre in enumerate(("Lavado", "Tratamientos", "Accesorios y kits")):
+            if nombre not in secciones:
+                secciones[nombre] = crear("seccion_producto", {"empresa_id": EMPRESA, "nombre": nombre, "orden": orden * 10})[0]["id"]
+        donde = {"D-SH300": "Lavado", "D-AC300": "Lavado", "D-MA250": "Tratamientos", "D-SE100": "Tratamientos",
+                 "D-TE200": "Tratamientos", "D-PE050": "Tratamientos", "D-KIT01": "Accesorios y kits", "D-CE001": "Accesorios y kits"}
+        for i, (codigo, _, precio) in enumerate(PRODUCTOS):
+            ok(*pedir("PATCH", f"/rest/v1/producto?id=eq.{prod[codigo]}", PUBLICA, tok,
+                      {"seccion_id": secciones[donde[codigo]], "orden": i * 10}), "sección " + codigo)
+            if not leer("precio_producto", f"select=id&producto_id=eq.{prod[codigo]}&limit=1"):
+                ok(*pedir("POST", "/rest/v1/rpc/cambiar_precio", PUBLICA, tok,
+                          {"p_producto": prod[codigo], "p_precio": precio, "p_desde": "2026-10-01"}), "precio " + codigo)
+        vieja = secciones.get("Cuidado capilar")
+        if vieja:
+            pedir("PATCH", f"/rest/v1/seccion_producto?id=eq.{vieja}", PUBLICA, tok, {"activa": False})
     medio = {m["tipo"]: m["id"] for m in leer("medio_pago", "select=id,tipo")}
 
     azar = random.Random(29)
@@ -94,8 +113,11 @@ def main():
 
     for fuente, nombre, cuerpo in (("excel_dia", "demo caja noviembre.xlsx", {"jornadas": jornadas}),
                                    ("bold", "demo bold noviembre.xlsx", {"movimientos": bold})):
+        if leer("archivo_importado", f"select=id&estado=eq.cargado&nombre=eq.{nombre.replace(' ', '%20')}"):
+            print(nombre, "ya estaba")
+            continue
         carga = {"fuente": fuente, "nombre": nombre, "desde": ini.isoformat(), "hasta": fin.isoformat(),
-                 "hash": hashlib.sha256(f"demo-caja-{fuente}-{fin}-{VERSION}".encode()).hexdigest(), "errores": [], **cuerpo}
+                 "hash": hashlib.sha256(f"demo-caja-{fuente}-{ini}-{VERSION}".encode()).hexdigest(), "errores": [], **cuerpo}
         estado, r = pedir("POST", "/rest/v1/rpc/importar_archivo", PUBLICA, tok, {"p": carga})
         print(nombre, "cargado" if estado < 300 else "ya estaba" if (r or {}).get("code") == "23505" else (estado, r))
     print("Caja de la demo lista:", len(jornadas), "días-punto,", len(bold), "cobros de Bold.")

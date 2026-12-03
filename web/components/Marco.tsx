@@ -45,6 +45,7 @@ export const CAJA = [
 const MAS = [
   { grupo: "Caja", ruta: "/caja", texto: "Caja del día y reportes", icono: "caja" },
   { grupo: "Configuración", ruta: "/puntos", texto: "Puntos de venta", icono: "tienda" },
+  { grupo: "Configuración", ruta: "/productos", texto: "Productos", icono: "ventas" },
   { grupo: "Configuración", ruta: "/archivos", texto: "Archivos", icono: "subir" },
   { grupo: "Configuración", ruta: "/equipo/ajustes", texto: "Ajustes de Equipo", icono: "ajustes" },
   { grupo: "Configuración", ruta: "/usuarios", texto: "Usuarios", icono: "gente", roles: ["dueno", "soporte"] },

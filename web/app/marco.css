@@ -373,3 +373,10 @@ span.t-ok svg.icono,span.t-mal svg.icono{width:16px;height:16px;vertical-align:-
 .m-pestana:hover{border-color:var(--color-foco);color:var(--color-texto)}
 .m-pestana[aria-current="page"]{background:var(--color-marca-suave);border-color:var(--color-marca);color:var(--color-marca)}
 .m-mas-grupo{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--color-texto-medio);margin:var(--esp-3) var(--esp-2) var(--esp-1)}
+
+/* Configuración › Productos */
+.m-seccion-cabeza{display:flex;align-items:center;justify-content:space-between;gap:var(--esp-2);flex-wrap:wrap}
+.m-producto{display:flex;flex-direction:column;gap:var(--esp-2);padding:var(--esp-3) var(--esp-2);border-bottom:1px solid var(--color-divisor)}
+.m-producto-fila{display:flex;align-items:center;justify-content:space-between;gap:var(--esp-3)}
+.m-producto-precio{font-size:17px;font-weight:700;flex:none}
+.m-form-caja{padding:var(--esp-4);border:1px solid var(--color-borde);border-radius:12px;background:var(--color-superficie)}
