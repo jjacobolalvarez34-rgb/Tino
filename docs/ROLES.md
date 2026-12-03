@@ -121,6 +121,24 @@ app.puede_en_punto(p_permiso text, p_punto uuid) returns boolean
 7. **Retiro de lo viejo.** Cuando nada use `rol_actual`/`tiene_rol`, una migración final los
    deja como envoltorios de compatibilidad (no se borran de golpe).
 
+## Paso 2 en detalle: cómo se pasan las políticas sin cambiar nada (para 0022)
+
+Lo aprendido al hacer el paso 1 (0020):
+- Un mismo grupo de roles significa cosas distintas según la tabla: `[dueno, encargada, finanzas, soporte]` es
+  «subir archivos» en `archivo_importado` y «ver conciliación» en `movimiento_externo`. Por eso el cambio va
+  **por tabla y por política**, con una tabla de equivalencias `(tabla, política, grupo de roles) → permiso`.
+- Algunos grupos de hoy no coinciden con ningún permiso de la lista (por ejemplo, la tabla vieja `meta` deja
+  crear a dueño, encargada y soporte, pero «poner_metas» también lo tiene la líder). En esos casos se decide
+  uno por uno: o se crea un permiso más fino, o se deja la política como está, anotado.
+- Comprobación mecánica, antes de aplicar: para cada fila de la tabla de equivalencias y para cada uno de los
+  7 roles de hoy, «el rol está en el grupo» tiene que ser igual a «el rol equivalente tiene el permiso». Si una
+  sola celda no coincide, la migración no se aplica.
+- El cambio de cada política se hace con `alter policy … using (…) with check (…)`, reemplazando cada
+  `app.tiene_rol(array[…])` por `app.tiene_permiso('…')` según la tabla de equivalencias. Las funciones de
+  ayuda (`ve_punto`, `ve_equipo`, `registra_dia`, `ve_persona`, `cerrar_dias`…) se reescriben a mano.
+- El alcance por punto («solo su punto») se mantiene con `usuario.punto_id` vacío = todos.
+- Las 521 pruebas de permisos de hoy tienen que seguir pasando sin cambiar ninguna.
+
 ## Cuidados
 
 - **Nadie se queda sin acceso:** un trigger impide quitar `gestionar_usuarios` del último rol
