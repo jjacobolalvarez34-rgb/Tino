@@ -71,6 +71,7 @@ try {
 
   await paso("Registro del día", "Anotar el día de cada asesora", [
     "En **Equipo** toque **Registro del día** (o **+ Registrar → Registro del día**).",
+    "Lo llenan la dueña, la encargada, la líder y la responsable de cada punto.",
     "Elija el **punto** y el **día** (viene puesto hoy). La responsable de un punto no elige: ya sale el suyo.",
     "Por cada asesora que trabajó: **Clientes atendidos** y cada contador con **+** y **−**. También puede escribir el número.",
     "A quien no trabajó, no la toque: queda «sin registro», no en cero.",
@@ -120,16 +121,35 @@ try {
   ], async () => {}, [["Usar plantilla sugerida", "el botón de la plantilla"], ["Indicadores del registro del día", "los indicadores"]], "10-ajustes");
 
   await n.ir("/ventas", 8000);
-  await paso("Ventas", "Ventas por asesora y por punto", [
-    "Toque **Ventas**: el ranking del mes, por asesora o por punto, comparado con los mismos días del mes anterior.",
-    "Con las flechas cambia de mes. **Copiar como números** deja la tabla lista para pegar en Excel.",
-  ], async () => {}, [["Ventas", "el título"]], "11-ventas");
+  await paso("Ventas", "Ventas, metas y productos", [
+    "Toque **Ventas**: el mes, comparado con los mismos días del mes anterior. Con las flechas cambia de mes.",
+    "**Por asesora** y **Por punto**: el ranking con ticket promedio y cumplimiento.",
+    "**Metas**: todas las asesoras, activas o no y aunque no hayan vendido, con su meta, cuánto va y cuánto le falta.",
+    "**Productos**: cuánto se vendió de cada producto, en un punto o en todos sumados.",
+    "Cada tabla tiene **Copiar como números** (para pegar en Excel y sumar) y **Descargar Excel**.",
+  ], async () => { await n.tocar(".m-segmento", "Metas"); await espera(1500); }, [["Le falta", "la columna de lo que falta"], ["Descargar Excel", "el botón"]], "11-ventas");
+
+  await n.ir("/caja/reportes", 9000);
+  await paso("Caja", "La plata de cada punto y los reportes", [
+    "Toque **Caja**. Arriba están sus partes: **Día** (cómo cerró cada punto y cerrar el día), **Reportes**, **Pendientes**, **Transferencias**, **Por confirmar**, **Sin origen** y **Descuadres**.",
+    "En **Reportes**: **Cuadre por día** (cada punto y día: venta, efectivo, tarjeta, transferencias, gastos y descuadre) y **Comisiones y retenciones** (lo que cobra cada datáfono: comisión, retefuente, reteIVA, reteICA y neto), con filtro por proveedor.",
+    "Abre en el último mes con datos. Las cifras de los datáfonos son las de sus liquidaciones: Tino no calcula impuestos.",
+  ], async () => {}, [["Cuadre por día", "el reporte de cuadre"], ["Comisiones y retenciones", "el de comisiones"]], "12-caja");
+
+  await n.ir("/productos", 9000);
+  await paso("Productos", "El catálogo por secciones", [
+    "En **Más → Productos**: los productos por sección, con su precio de hoy y en qué puntos se venden.",
+    "**Nuevo producto** y **Agregar sección**. Con ↑ y ↓ ordena productos y secciones.",
+    "**Precio**: el nuevo empieza en la fecha que elija; el anterior queda guardado y las ventas viejas no cambian.",
+    "**Puntos**: marque dónde se vende; si no marca ninguno, se vende en todos.",
+    "Nada se borra: lo que ya no se venda, **Desactivar**.",
+  ], async () => {}, [["Nuevo producto", "el botón"], ["Lavado", "una sección"]], "13-productos");
 
   await n.ir("/hoy", 6000);
-  await paso("Más", "Caja, archivos, usuarios y el recorrido", [
-    "Toque **Más**: ahí están **Caja del día**, **Lo que necesita atención**, **Ajustes de Equipo**, **Usuarios** y **Salir**.",
+  await paso("Más", "Configuración, usuarios y el recorrido", [
+    "Toque **Más**: arriba **Caja del día y reportes**; abajo **Configuración**: **Puntos de venta**, **Productos**, **Archivos**, **Ajustes de Equipo** y **Usuarios**. Al final, **Salir**.",
     "**Ver el recorrido de esta pantalla** vuelve a mostrar la guía corta de la pantalla donde esté.",
-  ], async () => { await n.tocar("button", "Más"); await espera(1500); }, [["Usuarios", "la entrada de usuarios"], ["Salir", "salir"]], "12-mas");
+  ], async () => { await n.tocar("button", "Más"); await espera(1500); }, [["Configuración", "el grupo"], ["Usuarios", "la entrada de usuarios"], ["Salir", "salir"]], "14-mas");
   await cerrarHoja();
 
   await n.ir("/usuarios", 7000);
@@ -137,7 +157,7 @@ try {
     "En **Más → Usuarios** toque **Nuevo usuario**: nombre, correo, rol y, si es responsable de punto o asesora, su punto.",
     "Tino muestra una **clave temporal una sola vez**: désela en persona o por un mensaje privado. Al entrar, la persona pone la suya.",
     "No se manda ningún correo. Si alguien pierde la clave: **Clave temporal nueva**.",
-  ], async () => {}, [["Nuevo usuario", "el botón"]], "13-usuarios");
+  ], async () => {}, [["Nuevo usuario", "el botón"]], "15-usuarios");
 } finally {
   n.cerrar();
 }

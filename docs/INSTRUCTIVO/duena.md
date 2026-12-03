@@ -5,7 +5,7 @@ Cómo se hace cada cosa, paso a paso, con una captura del celular. Las capturas 
 
 Este instructivo lo escribe y lo comprueba un guion (`tests/demo/instructivo.mjs`): recorre
 Tino como lo haría la dueña y revisa que cada botón haga lo que aquí se dice. Última revisión:
-**26 de noviembre de 2026** · 13 de 13 pasos comprobados.
+**3 de diciembre de 2026** · 13 de 15 pasos comprobados · **2 con problema** (marcados ✘).
 
 ## Contenido
 - [Entrar](#entrar)
@@ -17,6 +17,8 @@ Tino como lo haría la dueña y revisa que cada botón haga lo que aquí se dice
 - [Calendario](#calendario)
 - [Ajustes](#ajustes)
 - [Ventas](#ventas)
+- [Caja](#caja)
+- [Productos](#productos)
 - [Más](#más)
 - [Usuarios](#usuarios)
 
@@ -54,11 +56,13 @@ Tino como lo haría la dueña y revisa que cada botón haga lo que aquí se dice
 
 <img src="img/03-equipo.png" alt="La formación de su equipo" width="300">
 
-### Cómo van, de cerca
+### ✘ Cómo van, de cerca
 
 - Cada tarjeta dice el número, contra qué se mide y si subió (▲ verde) o bajó (▼ rojo).
 - Solo cuentan los días que tienen **registro del día**: un día sin registro no es cero.
 - Si un día lo atendieron dos, tres o más asesoras juntas, Tino lo avisa: la conversión de cada una ese día es aproximada.
+
+> **Problema encontrado en la revisión:** No apareció «Conversión» (la tarjeta de conversión). 
 
 <img src="img/04-como-van.png" alt="Cómo van, de cerca" width="300">
 
@@ -67,6 +71,7 @@ Tino como lo haría la dueña y revisa que cada botón haga lo que aquí se dice
 ### Anotar el día de cada asesora
 
 - En **Equipo** toque **Registro del día** (o **+ Registrar → Registro del día**).
+- Lo llenan la dueña, la encargada, la líder y la responsable de cada punto.
 - Elija el **punto** y el **día** (viene puesto hoy). La responsable de un punto no elige: ya sale el suyo.
 - Por cada asesora que trabajó: **Clientes atendidos** y cada contador con **+** y **−**. También puede escribir el número.
 - A quien no trabajó, no la toque: queda «sin registro», no en cero.
@@ -125,21 +130,48 @@ Tino como lo haría la dueña y revisa que cada botón haga lo que aquí se dice
 
 ## Ventas
 
-### Ventas por asesora y por punto
+### Ventas, metas y productos
 
-- Toque **Ventas**: el ranking del mes, por asesora o por punto, comparado con los mismos días del mes anterior.
-- Con las flechas cambia de mes. **Copiar como números** deja la tabla lista para pegar en Excel.
+- Toque **Ventas**: el mes, comparado con los mismos días del mes anterior. Con las flechas cambia de mes.
+- **Por asesora** y **Por punto**: el ranking con ticket promedio y cumplimiento.
+- **Metas**: todas las asesoras, activas o no y aunque no hayan vendido, con su meta, cuánto va y cuánto le falta.
+- **Productos**: cuánto se vendió de cada producto, en un punto o en todos sumados.
+- Cada tabla tiene **Copiar como números** (para pegar en Excel y sumar) y **Descargar Excel**.
 
-<img src="img/11-ventas.png" alt="Ventas por asesora y por punto" width="300">
+<img src="img/11-ventas.png" alt="Ventas, metas y productos" width="300">
+
+## Caja
+
+### La plata de cada punto y los reportes
+
+- Toque **Caja**. Arriba están sus partes: **Día** (cómo cerró cada punto y cerrar el día), **Reportes**, **Pendientes**, **Transferencias**, **Por confirmar**, **Sin origen** y **Descuadres**.
+- En **Reportes**: **Cuadre por día** (cada punto y día: venta, efectivo, tarjeta, transferencias, gastos y descuadre) y **Comisiones y retenciones** (lo que cobra cada datáfono: comisión, retefuente, reteIVA, reteICA y neto), con filtro por proveedor.
+- Abre en el último mes con datos. Las cifras de los datáfonos son las de sus liquidaciones: Tino no calcula impuestos.
+
+<img src="img/12-caja.png" alt="La plata de cada punto y los reportes" width="300">
+
+## Productos
+
+### El catálogo por secciones
+
+- En **Más → Productos**: los productos por sección, con su precio de hoy y en qué puntos se venden.
+- **Nuevo producto** y **Agregar sección**. Con ↑ y ↓ ordena productos y secciones.
+- **Precio**: el nuevo empieza en la fecha que elija; el anterior queda guardado y las ventas viejas no cambian.
+- **Puntos**: marque dónde se vende; si no marca ninguno, se vende en todos.
+- Nada se borra: lo que ya no se venda, **Desactivar**.
+
+<img src="img/13-productos.png" alt="El catálogo por secciones" width="300">
 
 ## Más
 
-### Caja, archivos, usuarios y el recorrido
+### ✘ Configuración, usuarios y el recorrido
 
-- Toque **Más**: ahí están **Caja del día**, **Lo que necesita atención**, **Ajustes de Equipo**, **Usuarios** y **Salir**.
+- Toque **Más**: arriba **Caja del día y reportes**; abajo **Configuración**: **Puntos de venta**, **Productos**, **Archivos**, **Ajustes de Equipo** y **Usuarios**. Al final, **Salir**.
 - **Ver el recorrido de esta pantalla** vuelve a mostrar la guía corta de la pantalla donde esté.
 
-<img src="img/12-mas.png" alt="Caja, archivos, usuarios y el recorrido" width="300">
+> **Problema encontrado en la revisión:** No apareció «Configuración» (el grupo). 
+
+<img src="img/14-mas.png" alt="Configuración, usuarios y el recorrido" width="300">
 
 ## Usuarios
 
@@ -149,7 +181,7 @@ Tino como lo haría la dueña y revisa que cada botón haga lo que aquí se dice
 - Tino muestra una **clave temporal una sola vez**: désela en persona o por un mensaje privado. Al entrar, la persona pone la suya.
 - No se manda ningún correo. Si alguien pierde la clave: **Clave temporal nueva**.
 
-<img src="img/13-usuarios.png" alt="Dar acceso a alguien" width="300">
+<img src="img/15-usuarios.png" alt="Dar acceso a alguien" width="300">
 
 ## Qué probar con la demo
 
