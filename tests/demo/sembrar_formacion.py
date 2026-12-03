@@ -80,6 +80,7 @@ def main():
                 crear("recorrido_usuario", {"empresa_id": EMPRESA, "recorrido": rec, "estado": "visto", "paso": 0}, t2)
 
     ids = {a["nombre_completo"]: a["id"] for a in leer("asesora", "select=id,nombre_completo")}
+    nombre_de = {v: k for k, v in ids.items()}
     ind = {i["base"]: i["id"] for i in leer("indicador_dia", "select=id,base&activo=eq.true")}
     cat = {(c["clase"], c["nombre"]): c["id"] for c in leer("equipo_catalogo", "select=id,clase,nombre")}
 
@@ -95,15 +96,18 @@ def main():
 
     # 4. Registros del día: los días con venta de cada persona, octubre y noviembre hasta ayer.
     #    Uno de cada ocho días queda sin registro a propósito: no debe contar como cero.
-    if not leer("registro_dia", "select=id&limit=1"):
-        ventas = leer("v_venta_asesora", "select=punto_id,fecha,asesora_id,facturas&fecha=gte.2026-10-01&asesora_id=not.is.null")
+    # Si ya hay registros, solo se agregan los días que faltan hasta ayer (sin repetir ninguno).
+    ultimo_reg = leer("registro_dia", "select=fecha&order=fecha.desc&limit=1")
+    desde_reg = (dt.date.fromisoformat(ultimo_reg[0]["fecha"]) + dt.timedelta(days=1)).isoformat() if ultimo_reg else "2026-10-01"
+    if desde_reg < HOY.isoformat():
+        ventas = leer("v_venta_asesora", f"select=punto_id,fecha,asesora_id,facturas&fecha=gte.{desde_reg}&asesora_id=not.is.null")
         azar = random.Random(26)
         nombre = {v: k for k, v in ids.items()}
         dias = {}
         for v in ventas:
             dias.setdefault((v["punto_id"], v["fecha"]), []).append(v)
         # Los días sin venta cargada (después del último Excel) también se registran: no tienen facturas.
-        ultimo = max(f for _, f in dias) if dias else "2026-10-01"
+        ultimo = max(f for _, f in dias) if dias else (dt.date.fromisoformat(desde_reg) - dt.timedelta(days=1)).isoformat()
         d = dt.date.fromisoformat(ultimo) + dt.timedelta(days=1)
         while d < HOY:
             for punto, pid in PUNTOS.items():
@@ -129,6 +133,32 @@ def main():
             ok(estado, r, f"registro {f}")
             hechos += 1
         print("registros del día:", hechos, "puntos-día")
+
+    # 4b. Venta por persona de los días con registro que no tienen venta (después del último Excel de la
+    #     demo), para que la conversión tenga facturas. Un archivo por tramo de fechas; no se repite.
+    sin_venta = leer("v_registro_dia", "select=asesora_id,punto_id,fecha,clientes_atendidos&facturas=is.null&fecha=gte.2026-10-01")
+    if sin_venta:
+        import hashlib
+        azar = random.Random(len(sin_venta))
+        por_dia = {}
+        for x in sin_venta:
+            por_dia.setdefault((x["punto_id"], x["fecha"]), []).append(x)
+        filas, fila = [], 2
+        for (pid, f), gente in sorted(por_dia.items(), key=lambda k: k[0][1]):
+            venta_dia = sum(int(g["clientes_atendidos"] * azar.uniform(0.45, 0.62)) for g in gente) * azar.randint(70_000, 95_000) // 100 * 100
+            facturas_dia = sum(max(1, round(g["clientes_atendidos"] * azar.uniform(0.45, 0.62))) for g in gente)
+            for k, g in enumerate(gente):
+                parte = venta_dia // len(gente) + (venta_dia % len(gente) if k == 0 else 0)
+                filas.append({"punto_id": pid, "fecha": f, "asesora_id": g["asesora_id"], "texto_original": nombre_de.get(g["asesora_id"], "Persona"),
+                              "venta": parte, "facturas": round(facturas_dia / len(gente), 2), "venta_dia": venta_dia,
+                              "facturas_dia": facturas_dia, "personas_dia": len(gente), "fila_origen": fila})
+                fila += 1
+        desde_v, hasta_v = min(x["fecha"] for x in sin_venta), max(x["fecha"] for x in sin_venta)
+        carga = {"fuente": "excel_dia", "nombre": f"demo venta por persona {desde_v} a {hasta_v}.xlsx", "desde": desde_v, "hasta": hasta_v,
+                 "hash": hashlib.sha256(f"demo-vpa-{desde_v}-{hasta_v}".encode()).hexdigest(), "jornadas": [],
+                 "ventas_persona": filas, "metas": [], "errores": []}
+        estado, r = pedir("POST", "/rest/v1/rpc/importar_archivo", PUBLICA, tok, {"p": carga})
+        print("venta por persona complementaria:", "cargada" if estado < 300 else (estado, r))
 
     # 5. Evaluaciones con los criterios de la plantilla y sesiones de esta semana
     criterios = [v for (clase, _), v in cat.items() if clase == "criterio"]

@@ -8,7 +8,7 @@ import type { Compromiso, Persona, Sesion } from "@/lib/equipo";
 import { anterior, sesiones as leerSesiones } from "@/lib/equipo";
 import { calcular, diferencia, hoy, registros as leerRegistros, semanaDe, type Etapa, type Indicador, type Paso,
   type RegistroVista } from "@/lib/formacion";
-import { correrDias, fecha, miles } from "@/lib/formato";
+import { correrDias, fecha, miles, nombreMes } from "@/lib/formato";
 import { textoDeError } from "@/lib/supabase";
 import { Avatar } from "./Avatar";
 import { Icono } from "./Iconos";
@@ -36,14 +36,28 @@ export function rangos(periodo: Periodo): { desde: string; hasta: string; antesD
   return { desde, hasta: h, antesDesde: ad, antesHasta: ah, nombre: "este mes", nombreAntes: "los mismos días del mes pasado" };
 }
 
+// El mes anterior completo (y el de antes, para comparar).
+function mesPasado(desdeMes: string) {
+  const fin = correrDias(desdeMes, -1);
+  const inicio = fin.slice(0, 8) + "01";
+  const finAntes = correrDias(inicio, -1);
+  return { desde: inicio, hasta: fin, antesDesde: finAntes.slice(0, 8) + "01", antesHasta: finAntes,
+           nombre: nombreMes(inicio, false), nombreAntes: nombreMes(finAntes, false) };
+}
+
 export function ComoVan({ indicadores, punto, persona, periodo }: {
   indicadores: Indicador[]; punto?: string; persona?: string; periodo: Periodo;
 }) {
   const { config, registrar, yo, version } = useMarco();
   const t = config.textos;
-  const r = rangos(periodo);
+  // Los primeros días de un mes todavía no hay registros: entonces se muestra el mes pasado completo,
+  // comparado con el anterior, y se dice así (alterno).
+  const [alterno, setAlterno] = useState(false);
+  const base_ = rangos(periodo);
+  const r = alterno ? mesPasado(base_.desde) : base_;
   const [datos, setDatos] = useState<{ ahora: RegistroVista[]; antes: RegistroVista[] } | null>(null);
   const [error, setError] = useState("");
+  useEffect(() => { setAlterno(false); }, [periodo, persona, punto]);
 
   useEffect(() => {
     setDatos(null);
@@ -52,9 +66,12 @@ export function ComoVan({ indicadores, punto, persona, periodo }: {
       .catch((e) => setError(textoDeError(e)));
   }, [r.desde, r.hasta, r.antesDesde, r.antesHasta, persona, version]);
 
-  if (error) return <div className="nota mal" role="alert"><b>{error}</b></div>;
-  if (!datos) return <div className="m-esqueleto" style={{ height: 150 }} />;
   const filtro = (x: RegistroVista) => !punto || x.punto_id === punto;
+  const vacio = !!datos && !datos.ahora.some(filtro);
+  useEffect(() => { if (vacio && periodo === "mes" && !alterno) setAlterno(true); }, [vacio, periodo, alterno]);
+
+  if (error) return <div className="nota mal" role="alert"><b>{error}</b></div>;
+  if (!datos || (vacio && periodo === "mes" && !alterno)) return <div className="m-esqueleto" style={{ height: 150 }} />;
   const ahora = calcular(datos.ahora.filter(filtro), indicadores);
   const antes = calcular(datos.antes.filter(filtro), indicadores);
   const hayAntes = antes.dias > 0;
@@ -63,7 +80,7 @@ export function ComoVan({ indicadores, punto, persona, periodo }: {
     return (
       <div className="nota">
         <span className="cuerpo">
-          <b>Todavía no hay registros del día {r.nombre}.</b>
+          <b>Todavía no hay registros del día {alterno ? `ni este mes ni en ${r.nombre}` : r.nombre}.</b>
           <span>Los indicadores salen de lo que se anota al cerrar cada día: clientes atendidos y lo que hizo cada {t.persona}. Un día sin registro no cuenta como cero.</span>
           {LLENAN_REGISTRO.includes(yo.rol) && (
             <button className="boton secundario compacto" onClick={() => registrar(persona, "registro")}><Icono id="dia" />Llenar el registro del día</button>
@@ -90,6 +107,7 @@ export function ComoVan({ indicadores, punto, persona, periodo }: {
 
   return (
     <>
+      {alterno && <p className="m-contexto"><b>Este mes todavía no tiene registros del día:</b>&nbsp;se muestra {r.nombre} completo.</p>}
       <div className="m-indicadores">
         {tarjetas.map((x) => (
           <div key={x.clave} className="m-indicador">

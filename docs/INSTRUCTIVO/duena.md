@@ -5,7 +5,7 @@ Cómo se hace cada cosa, paso a paso, con una captura del celular. Las capturas 
 
 Este instructivo lo escribe y lo comprueba un guion (`tests/demo/instructivo.mjs`): recorre
 Tino como lo haría la dueña y revisa que cada botón haga lo que aquí se dice. Última revisión:
-**3 de diciembre de 2026** · 13 de 15 pasos comprobados · **2 con problema** (marcados ✘).
+**3 de diciembre de 2026** · 15 de 15 pasos comprobados.
 
 ## Contenido
 - [Entrar](#entrar)
@@ -56,13 +56,11 @@ Tino como lo haría la dueña y revisa que cada botón haga lo que aquí se dice
 
 <img src="img/03-equipo.png" alt="La formación de su equipo" width="300">
 
-### ✘ Cómo van, de cerca
+### Cómo van, de cerca
 
 - Cada tarjeta dice el número, contra qué se mide y si subió (▲ verde) o bajó (▼ rojo).
 - Solo cuentan los días que tienen **registro del día**: un día sin registro no es cero.
 - Si un día lo atendieron dos, tres o más asesoras juntas, Tino lo avisa: la conversión de cada una ese día es aproximada.
-
-> **Problema encontrado en la revisión:** No apareció «Conversión» (la tarjeta de conversión). 
 
 <img src="img/04-como-van.png" alt="Cómo van, de cerca" width="300">
 
@@ -164,12 +162,10 @@ Tino como lo haría la dueña y revisa que cada botón haga lo que aquí se dice
 
 ## Más
 
-### ✘ Configuración, usuarios y el recorrido
+### Configuración, usuarios y el recorrido
 
 - Toque **Más**: arriba **Caja del día y reportes**; abajo **Configuración**: **Puntos de venta**, **Productos**, **Archivos**, **Ajustes de Equipo** y **Usuarios**. Al final, **Salir**.
 - **Ver el recorrido de esta pantalla** vuelve a mostrar la guía corta de la pantalla donde esté.
-
-> **Problema encontrado en la revisión:** No apareció «Configuración» (el grupo). 
 
 <img src="img/14-mas.png" alt="Configuración, usuarios y el recorrido" width="300">
 

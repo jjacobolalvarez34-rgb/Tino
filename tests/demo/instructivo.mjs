@@ -24,7 +24,8 @@ async function paso(seccion, titulo, pasos, accion, comprobar, foto) {
     await accion();
     const t = await n.texto();
     for (const [texto, que] of comprobar) {
-      if (!t.includes(texto)) { ok = false; detalle += `No apareció «${texto}» (${que}). `; }
+      // Sin importar mayúsculas: algunos títulos se muestran en mayúsculas por estilo.
+      if (!t.toLowerCase().includes(texto.toLowerCase())) { ok = false; detalle += `No apareció «${texto}» (${que}). `; }
     }
   } catch (e) { ok = false; detalle = String(e.message ?? e); }
   if (!ok) fallas++;
