@@ -16,7 +16,7 @@ sys.path[:0] = [str(RAIZ), str(RAIZ / "motores"), str(RAIZ / "motores" / "concil
 from ingesta import banco as lector_banco  # noqa: E402
 from ingesta import excel_diario, tarjetas, venta_personas  # noqa: E402
 
-FUENTES = {"excel_dia": "Excel del día", "banco": "Extracto del banco", "tarjetas": "Reporte de Bold o Redeban"}
+FUENTES = {"excel_dia": "Excel del día", "banco": "Extracto del banco", "tarjetas": "Reporte de datáfono (Bold, Redeban u otro)"}
 
 
 from ingesta.archivos import ArchivoNoValido  # noqa: E402,F401  (la usan quienes importan este módulo)
@@ -31,8 +31,8 @@ def huella(ruta):
     return h.hexdigest()
 
 
-def detectar(ruta):
-    """Qué clase de archivo es, por su extensión y sus encabezados."""
+def detectar(ruta, emp=None):
+    """Qué clase de archivo es, por su extensión y sus encabezados (y los perfiles de datáfono de la empresa)."""
     if Path(ruta).suffix.lower() == ".pdf":
         return "banco"
     import openpyxl
@@ -44,6 +44,10 @@ def detectar(ruta):
     texto = " ".join(str(v).upper() for f in filas for v in f if v is not None)
     if ("NOMBRE DEL DAT" in texto and "FECHA" in texto) or ("CODIGO ESTABLECIMIENTO" in texto and "FRANQUICIA" in texto):
         return "tarjetas"
+    if emp is not None:
+        encabezados = {str(v).strip().upper() for f in filas for v in f if v is not None}
+        if any(tarjetas.perfil_reconoce(encabezados, p) for p in emp.lectores.get("datafonos") or []):
+            return "tarjetas"
     return "excel_dia"
 
 
@@ -187,7 +191,9 @@ def _tarjetas(ruta, emp):
     movimientos = []
     for c in cobros:
         movimientos.append({
-            "fila_origen": c["fila_origen"], "fuente": c["proveedor"], "tipo": "reversion" if c["bruto"] < 0 else "cobro",
+            "fila_origen": c["fila_origen"], "fuente": c["proveedor"] if c["proveedor"] in ("bold", "redeban") else "datafono",
+            "proveedor": None if c["proveedor"] in ("bold", "redeban") else c["proveedor"],
+            "tipo": "reversion" if c["bruto"] < 0 else "cobro",
             "fecha": c["fecha"], "hora": f"{c['hora']:02d}:00" if c["hora"] is not None else None,
             "punto_id": emp.id_por_nombre[c["punto"]],
             "terminal_id": emp.terminal_id.get((c["proveedor"], str(c["terminal"]).strip().upper())),
@@ -200,12 +206,12 @@ def _tarjetas(ruta, emp):
 
 def preparar(ruta, emp, fuente=None, nombre=None):
     """Lee el archivo y devuelve (carga, avisos). No escribe nada."""
-    fuente = fuente or detectar(ruta)
+    fuente = fuente or detectar(ruta, emp)
     leer = {"excel_dia": _excel, "banco": _banco, "tarjetas": _tarjetas}[fuente]
     carga, avisos = leer(ruta, emp)
     if fuente == "tarjetas":
-        proveedores = {m["fuente"] for m in carga["movimientos"]}
-        fuente = proveedores.pop() if len(proveedores) == 1 else "bold"
+        fuentes = {m["fuente"] for m in carga["movimientos"]}
+        fuente = fuentes.pop() if len(fuentes) == 1 else "bold"
     carga.update({"fuente": fuente, "nombre": nombre or Path(ruta).name, "hash": huella(ruta)})
     return carga, avisos
 

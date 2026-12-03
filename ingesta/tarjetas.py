@@ -1,5 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Lee los reportes de Bold y Redeban y los deja como cobros en pesos enteros.
+"""Lee los reportes de los datáfonos y los deja como cobros en pesos enteros.
+
+Bold y Redeban tienen su lector. Cualquier otro proveedor (Credibanco, Wompi, Mercado Pago…) se
+lee con el perfil de la empresa (leer_perfil, 0021): qué columna es cada dato. Así nada de un
+proveedor queda fijo en el código.
 
 Los encabezados son de Bold y Redeban, no de un cliente. Lo propio de cada empresa,
 qué datáfono es de qué punto, llega en `puntos`:
@@ -239,8 +243,117 @@ def leer_redeban(ruta, puntos):
     return cobros, avisos
 
 
+# --------------------------------------------------------------------------------------
+# Otros proveedores, por perfil
+# perfil = {"proveedor": "credibanco", "nombre": "Credibanco",
+#           "columnas": {"terminal": [...], "fecha": [...], "bruto": [...],            (obligatorias)
+#                        "hora", "comision", "retefuente", "reteiva", "reteica",       (opcionales)
+#                        "neto", "prestamo", "franquicia", "estado": [...]},
+#           "estados_validos": ["APROBADA"]}   (si hay columna de estado, solo cuentan estos)
+# Los nombres de columna se comparan sin importar mayúsculas. Los valores pueden venir con
+# signo negativo (comisión y retenciones): se toman en valor absoluto y restan, como en Redeban.
+# --------------------------------------------------------------------------------------
+OBLIGATORIAS_PERFIL = ("terminal", "fecha", "bruto")
+
+
+def _nombres(perfil, campo):
+    v = (perfil.get("columnas") or {}).get(campo) or []
+    return [str(x).strip().upper() for x in (v if isinstance(v, list) else [v])]
+
+
+def perfil_reconoce(textos_encabezado, perfil):
+    """¿Estos encabezados son de este proveedor? Tienen que estar todas las columnas obligatorias."""
+    return all(any(n in textos_encabezado for n in _nombres(perfil, c)) for c in OBLIGATORIAS_PERFIL)
+
+
+def _fecha_flexible(valor):
+    """Fecha (y hora si la trae) de una celda: fecha de Excel, AAAA-MM-DD, DD/MM/AAAA o AAAAMMDD."""
+    if isinstance(valor, (dt.datetime, dt.date)):
+        return _fecha_y_hora(valor)
+    texto = str(valor).strip()
+    if len(texto) >= 10 and texto[2] == "/" and texto[5] == "/":
+        d, m, a = texto[:2], texto[3:5], texto[6:10]
+        resto = texto[10:].strip()
+        hora = int(resto[:2]) if resto[:2].isdigit() and int(resto[:2]) else None
+        return dt.date(int(a), int(m), int(d)).isoformat(), hora
+    if len(texto) == 8 and texto.isdigit():
+        return f"{texto[:4]}-{texto[4:6]}-{texto[6:8]}", None
+    return _fecha_y_hora(texto)
+
+
+def leer_perfil(ruta, perfil, terminales, ignorar=()):
+    """Devuelve (cobros, avisos) de un proveedor leído con su perfil.
+    terminales: {código del datáfono: nombre del punto} de ese proveedor."""
+    proveedor = perfil["proveedor"]
+    nombre = perfil.get("nombre") or proveedor
+    buscadas = {n for c in OBLIGATORIAS_PERFIL for n in _nombres(perfil, c)}
+    hoja, inicio, mapa = _hoja_del_reporte(ruta, buscadas)
+    esperadas = {c: tuple(_nombres(perfil, c)) for c in (perfil.get("columnas") or {})}
+    opcionales = set(esperadas) - set(OBLIGATORIAS_PERFIL)
+    col = _columnas(mapa, esperadas, nombre, opcionales)
+    validos = {str(x).strip().upper() for x in perfil.get("estados_validos") or []}
+    por_codigo = {str(k).strip().upper(): v for k, v in terminales.items()}
+    ignorados = {str(x).strip().upper() for x in ignorar}
+
+    cobros, avisos, desconocidos, raras, omitidas = [], [], set(), 0, 0
+    tiene_desglose = all(col.get(c) for c in ("retefuente", "reteiva", "reteica"))
+    for f in range(inicio + 1, hoja.max_row + 1):
+        celda = lambda campo: hoja.cell(f, col[campo]).value if col.get(campo) else None  # noqa: E731
+        terminal = celda("terminal")
+        if terminal is None or str(terminal).strip() == "":
+            continue
+        codigo = str(terminal).strip().upper()
+        if codigo in ignorados:
+            continue
+        if validos and col.get("estado") and str(celda("estado") or "").strip().upper() not in validos:
+            omitidas += 1
+            continue
+        punto = por_codigo.get(codigo)
+        if punto is None:
+            desconocidos.add(str(terminal).strip())
+            continue
+        try:
+            fecha, hora = _fecha_flexible(celda("fecha"))
+        except (ValueError, TypeError):
+            raras += 1
+            continue
+        bruto = _pesos(celda("bruto"))
+        signo = -1 if bruto is not None and bruto < 0 else 1
+        absoluto = lambda v: None if v is None else signo * abs(v)  # noqa: E731
+        comision = absoluto(_pesos(celda("comision")))
+        prestamo = absoluto(_pesos(celda("prestamo"))) if col.get("prestamo") else 0
+        partes = [absoluto(_pesos(celda(c))) for c in ("retefuente", "reteiva", "reteica")] if tiene_desglose else [None, None, None]
+        neto = _pesos(celda("neto")) if col.get("neto") else None
+        if tiene_desglose:
+            retenciones = None if None in partes else sum(partes)
+        elif neto is not None and None not in (bruto, comision, prestamo):
+            # Sin columnas de retenciones: lo que descontó el proveedor además de la comisión, tal como
+            # lo dice su neto. No se calcula ningún impuesto.
+            retenciones = bruto - comision - prestamo - neto
+        else:
+            retenciones = 0
+        if neto is None and None not in (bruto, comision, retenciones, prestamo):
+            neto = bruto - comision - retenciones - prestamo
+        franquicia = celda("franquicia")
+        cobro = _cobro(f, avisos, fila_origen=f, terminal=codigo, fecha=fecha, hora=hora,
+                       punto=punto, proveedor=proveedor, franquicia=str(franquicia).strip().upper() if franquicia else None,
+                       bruto=bruto, comision=comision, retenciones=retenciones,
+                       retefuente=partes[0], reteiva=partes[1], reteica=partes[2], prestamo=prestamo, neto=neto)
+        if cobro:
+            cobros.append(cobro)
+    if not tiene_desglose and cobros:
+        avisos.append(f"El reporte de {nombre} no trae retefuente, reteIVA y reteICA por separado: queda el total que descontó.")
+    if omitidas:
+        avisos.append(f"{omitidas} operación(es) que no están aprobadas no se cuentan.")
+    if desconocidos:
+        avisos.append(f"Datáfonos de {nombre} sin punto asignado, no se cuentan: " + ", ".join(sorted(desconocidos)) + ".")
+    if raras:
+        avisos.append(f"{raras} fila(s) sin fecha válida, como totales, no se cuentan.")
+    return cobros, avisos
+
+
 def leer(ruta, puntos):
-    """Reconoce si es Bold o Redeban por sus encabezados."""
+    """Reconoce si es Bold, Redeban u otro proveedor del perfil de la empresa, por sus encabezados."""
     # read_only deja el archivo abierto, y en Windows eso lo bloquea: hay que cerrarlo.
     libro = openpyxl.load_workbook(ruta, data_only=True, read_only=True)
     try:
@@ -254,7 +367,12 @@ def leer(ruta, puntos):
             return leer_bold(ruta, puntos)
         if "CODIGO ESTABLECIMIENTO" in texto and "FRANQUICIA" in texto:
             return leer_redeban(ruta, puntos)
-    raise FormatoNoReconocido("El archivo no parece un reporte de Bold ni de Redeban.")
+    encabezados = {str(v).strip().upper() for fila in filas for v in fila if v is not None}
+    for perfil in puntos.get("datafonos") or []:
+        if perfil_reconoce(encabezados, perfil):
+            terminales = (puntos.get("terminales") or {}).get(perfil["proveedor"], {})
+            return leer_perfil(ruta, perfil, terminales, puntos.get("ignorar", []))
+    raise FormatoNoReconocido("El archivo no parece un reporte de datáfono conocido (Bold, Redeban o uno del perfil de la empresa).")
 
 
 def unir_reportes(lotes):

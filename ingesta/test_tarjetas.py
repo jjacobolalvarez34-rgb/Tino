@@ -187,3 +187,49 @@ class Lector(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# Otro proveedor leído con el perfil de la empresa (0021). Encabezados y datos inventados.
+PERFIL_OTRO = {"proveedor": "credibanco", "nombre": "Credibanco",
+               "columnas": {"terminal": ["TERMINAL"], "fecha": ["FECHA TRANSACCION"], "bruto": ["VALOR VENTA"],
+                            "comision": ["COMISION"], "retefuente": ["RETEFUENTE"], "reteiva": ["RETEIVA"],
+                            "reteica": ["RETEICA"], "neto": ["VALOR ABONADO"], "estado": ["ESTADO"]},
+               "estados_validos": ["APROBADA"]}
+OTRO = ["TERMINAL", "FECHA TRANSACCION", "ESTADO", "VALOR VENTA", "COMISION", "RETEFUENTE", "RETEIVA", "RETEICA", "VALOR ABONADO"]
+PUNTOS_OTRO = {"datafonos": [PERFIL_OTRO], "terminales": {"credibanco": {"CB-01": "Punto 4"}}}
+
+
+class OtrosProveedores(unittest.TestCase):
+    def setUp(self):
+        self._carpeta = tempfile.TemporaryDirectory()
+        self.carpeta = Path(self._carpeta.name)
+
+    def tearDown(self):
+        self._carpeta.cleanup()
+
+    def test_proveedor_por_perfil_con_desglose_y_fecha_colombiana(self):
+        ruta = libro(self.carpeta / "c.xlsx", OTRO, [
+            ["CB-01", "12/11/2026 15:20", "APROBADA", 80000, -1600, -1200, 0, -320, 76880],
+            ["CB-01", "12/11/2026 16:00", "RECHAZADA", 50000, 0, 0, 0, 0, 0],
+            ["CB-99", "12/11/2026", "APROBADA", 10000, -200, 0, 0, 0, 9800],
+        ])
+        cobros, avisos = tarjetas.leer(ruta, PUNTOS_OTRO)
+        self.assertEqual(cobros, [{"fila_origen": 2, "terminal": "CB-01", "fecha": "2026-11-12", "hora": 15, "punto": "Punto 4",
+                                   "proveedor": "credibanco", "franquicia": None, "bruto": 80000, "comision": 1600,
+                                   "retenciones": 1520, "retefuente": 1200, "reteiva": 0, "reteica": 320,
+                                   "prestamo": 0, "neto": 76880}])
+        self.assertTrue(any("no están aprobadas" in a for a in avisos))
+        self.assertTrue(any("CB-99" in a for a in avisos))
+
+    def test_sin_columnas_de_retenciones_queda_el_total_descontado(self):
+        perfil = {**PERFIL_OTRO, "columnas": {k: v for k, v in PERFIL_OTRO["columnas"].items() if not k.startswith("rete")}}
+        ruta = libro(self.carpeta / "s.xlsx", ["TERMINAL", "FECHA TRANSACCION", "ESTADO", "VALOR VENTA", "COMISION", "VALOR ABONADO"],
+                     [["CB-01", "2026-11-12", "APROBADA", 100000, 2000, 96500]])
+        cobros, avisos = tarjetas.leer(ruta, {**PUNTOS_OTRO, "datafonos": [perfil]})
+        self.assertEqual((cobros[0]["retenciones"], cobros[0]["retefuente"], cobros[0]["neto"]), (1500, None, 96500))
+        self.assertTrue(any("no trae retefuente" in a for a in avisos))
+
+    def test_archivo_que_no_es_de_nadie(self):
+        ruta = libro(self.carpeta / "x.xlsx", ["A", "B"], [[1, 2]])
+        with self.assertRaises(tarjetas.FormatoNoReconocido):
+            tarjetas.leer(ruta, PUNTOS_OTRO)

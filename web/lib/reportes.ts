@@ -4,7 +4,7 @@ import { base, mensaje } from "./supabase";
 
 export type VentaProducto = { mes: string; punto_id: string; producto_id: string | null; producto: string;
   cantidad: number; valor: number; descuento: number; regalos: number };
-export type Comision = { mes: string; punto_id: string | null; fuente: "bold" | "redeban"; transacciones: number; vendido: number;
+export type Comision = { mes: string; punto_id: string | null; fuente: string; transacciones: number; vendido: number;
   comision: number; retefuente: number; reteiva: number; reteica: number; retenciones: number; neto: number; sin_desglose: number };
 export type CuadreDia = { fecha: string; punto_id: string; estado: string; venta_teorica: number | null; efectivo_contado: number | null;
   descuadre: number | null; efectivo: number; tarjeta: number; transferencia: number; otros_pagos: number;

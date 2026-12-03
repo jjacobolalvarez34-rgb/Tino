@@ -21,7 +21,7 @@ class Empresa:
         self.medios = c.leer("medio_pago", [("activo", "eq", "true")], "id,codigo,nombre,tipo")
         terminales = c.leer("terminal_datafono", [("activo_hasta", "is", "null")], "id,codigo_terminal,proveedor,punto_id")
         codigos = c.leer("codigo_recaudo", [("activo_hasta", "is", "null")], "codigo,punto_id")
-        perfiles = c.leer("perfil_fuente", [("activo", "eq", "true")], "fuente,mapeo_columnas")
+        perfiles = c.leer("perfil_fuente", [("activo", "eq", "true")], "fuente,nombre,mapeo_columnas")
         self.config_base = c.leer("empresa_config", columnas="*", orden="empresa_id")[0]
         self.festivos = [f["fecha"] for f in c.leer("festivo", columnas="fecha", orden="fecha")]
         alias_p = c.leer("producto_alias", columnas="producto_id,texto_normalizado")
@@ -36,7 +36,10 @@ class Empresa:
         self.etiqueta = nombre
         self.id_por_nombre = {v: k for k, v in nombre.items()}
         por_codigo = {p["codigo"]: nombre[p["id"]] for p in self.puntos}
-        mapeo = {p["fuente"]: p["mapeo_columnas"] or {} for p in perfiles}
+        mapeo = {p["fuente"]: p["mapeo_columnas"] or {} for p in perfiles if p["fuente"] != "datafono"}
+        # Otros datáfonos (0021): un perfil por proveedor, con qué columna es cada dato.
+        datafonos = [{"nombre": p["nombre"], **(p["mapeo_columnas"] or {})} for p in perfiles
+                     if p["fuente"] == "datafono" and (p["mapeo_columnas"] or {}).get("proveedor")]
 
         # Un punto desactivado no recibe pagos ni cobros: sus códigos y datáfonos no cuentan.
         terminales = [t for t in terminales if t["punto_id"] in nombre]
@@ -56,6 +59,9 @@ class Empresa:
             "excel": {texto: por_codigo[cod] for texto, cod in mapeo.get("excel_dia", {}).get("puntos", {}).items()
                       if cod in por_codigo},
             "ignorar": [n for f in ("bold", "redeban") for n in mapeo.get(f, {}).get("ignorar", [])],
+            "datafonos": datafonos,
+            "terminales": {prov: {t["codigo_terminal"]: nombre[t["punto_id"]] for t in terminales if t["proveedor"] == prov}
+                           for prov in {t["proveedor"] for t in terminales}},
             # Formato del banco y reglas propias para leer su extracto (D-040).
             "banco": mapeo.get("banco", {}),
             "config": self._config(self.config_base),

@@ -15,6 +15,25 @@ Dudas:
 -
 ```
 
+## 2026-12-03 (2) · Otros datáfonos además de Bold y Redeban (en pausa)
+
+Hecho:
+- 0021: fuente «datafono» con proveedor (Credibanco, Wompi, Mercado Pago…), terminal_datafono acepta cualquier
+  proveedor, el proveedor se exige al final de la importación, comisiones agrupadas por proveedor.
+  527 pruebas de permisos en verde. **No está aplicada en tino-pruebas todavía.**
+- Lector por perfil (ingesta/tarjetas.leer_perfil): cada empresa dice en perfil_fuente (fuente 'datafono', un
+  perfil por proveedor) qué columna es cada dato; entiende fechas DD/MM/AAAA; si el reporte no trae las
+  retenciones por separado, queda el total que descontó (sin calcular impuestos). 20 pruebas del lector y 36
+  de carga en verde. Empresa y cargar.detectar ya lo usan.
+- Web: el filtro de comisiones muestra los proveedores que tenga la empresa. Compila; falta compilar la web
+  completa y probar en el navegador.
+
+Sigue:
+1. Aplicar 0021 en tino-pruebas, compilar la web y probar.
+2. Documentar cómo se configura un proveedor nuevo (docs/OPERACION) y pedirle a Jacobo un reporte real de
+   cada proveedor para el caso de prueba (regla: cada importador se prueba con archivos reales anonimizados).
+3. Roles, paso 2 (0021 de roles pasa a ser 0022): políticas por permisos con prueba de equivalencia.
+
 ## 2026-12-03 · Reportes listos, menú ordenado, catálogo y base de los roles
 
 Hecho:

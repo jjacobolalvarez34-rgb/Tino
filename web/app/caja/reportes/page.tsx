@@ -1,6 +1,7 @@
 "use client";
 // Reportes de Caja (docs/MAPA.md, 0016): el recopilado del cuadre por punto y día, para finanzas, y
-// las comisiones y retenciones de los datáfonos por punto y mes, con filtro Bold o Redeban. Las
+// las comisiones y retenciones de los datáfonos por punto y mes, con filtro por proveedor (Bold,
+// Redeban o los que tenga la empresa en su perfil, 0021). Las
 // cifras de los datáfonos son las de sus liquidaciones: Tino no calcula impuestos.
 import { useEffect, useMemo, useState } from "react";
 import { Marco, useMarco } from "@/components/Marco";
@@ -26,7 +27,7 @@ function Reportes() {
   const t = config.textos;
   const [vista, setVista] = useState<"cuadre" | "comisiones">("cuadre");
   const [mes, setMes] = useState<string | null>(null);
-  const [fuente, setFuente] = useState<"" | "bold" | "redeban">("");
+  const [fuente, setFuente] = useState("");
   const [puntos, setPuntos] = useState<Record<string, string>>({});
   const [cuadre, setCuadre] = useState<CuadreDia[] | null>(null);
   const [coms, setComs] = useState<Comision[] | null>(null);
@@ -69,6 +70,10 @@ function Reportes() {
     return [...m.values()].sort((a, b) => b.vendido - a.vendido);
   }, [coms, fuente]);
   const sinDesglose = filasComs.reduce((s, f) => s + f.sin_desglose, 0);
+  // Los proveedores que de verdad tiene la empresa en el mes (Bold, Redeban, Credibanco…).
+  const proveedores = useMemo(() => [...new Set((coms ?? []).map((c) => c.fuente))].sort(), [coms]);
+  const nombreProveedor = (f: string) => ({ bold: "Bold", redeban: "Redeban", credibanco: "Credibanco", wompi: "Wompi",
+    mercadopago: "Mercado Pago" } as Record<string, string>)[f] ?? f.charAt(0).toUpperCase() + f.slice(1).replace(/_/g, " ");
   const estado = (e: string) => (e === "abierta" ? ["Abierto", "c-esp"] : ["Cerrado", "c-ok"]) as [string, string];
 
   return (
@@ -90,8 +95,9 @@ function Reportes() {
         {vista === "comisiones" && (
           <div className="m-segmentos m-segmentos-chicos" role="group" aria-label="Datáfono">
             <button className="m-segmento" aria-pressed={fuente === ""} onClick={() => setFuente("")}>Todos</button>
-            <button className="m-segmento" aria-pressed={fuente === "bold"} onClick={() => setFuente("bold")}>Bold</button>
-            <button className="m-segmento" aria-pressed={fuente === "redeban"} onClick={() => setFuente("redeban")}>Redeban</button>
+            {proveedores.map((p) => (
+              <button key={p} className="m-segmento" aria-pressed={fuente === p} onClick={() => setFuente(p)}>{nombreProveedor(p)}</button>
+            ))}
           </div>
         )}
       </div>
@@ -121,9 +127,9 @@ function Reportes() {
         {sinDesglose > 0 && (
           <p className="nota aviso"><span>▲ {sinDesglose} movimiento(s) se cargaron antes de guardar el desglose: tienen el total de retenciones pero no retefuente, reteIVA ni reteICA. Vuelva a cargar esas liquidaciones para verlo completo.</span></p>
         )}
-        <Tabla titulo={`Comisiones y retenciones${fuente ? " · " + (fuente === "bold" ? "Bold" : "Redeban") : ""} · ${nombreMes(desde)}`}
+        <Tabla titulo={`Comisiones y retenciones${fuente ? " · " + nombreProveedor(fuente) : ""} · ${nombreMes(desde)}`}
           archivo={`comisiones-${fuente || "todos"}-${mes ?? ""}`} avisar={avisar} clave={(f) => f.clave} filas={filasComs}
-          vacio="No hay liquidaciones de datáfonos en este mes. Se suben en Archivos (reportes de Bold o Redeban)."
+          vacio="No hay liquidaciones de datáfonos en este mes. Se suben en Archivos (Bold, Redeban o el proveedor que tenga configurado)."
           columnas={[
             { clave: "punto", titulo: t.Punto, valor: (f) => (f.punto_id ? puntos[f.punto_id] ?? "" : `Sin ${t.punto} asignado`) },
             { clave: "transacciones", titulo: "Transacciones", tipo: "numero", valor: (f) => f.transacciones, total: "suma" },
@@ -134,7 +140,7 @@ function Reportes() {
             { clave: "reteica", titulo: "ReteICA", tipo: "pesos", valor: (f) => f.reteica, total: "suma" },
             { clave: "neto", titulo: "Neto", tipo: "pesos", valor: (f) => f.neto, total: "suma" },
           ]} />
-        <p className="m-contexto">Las cifras son las de las liquidaciones de Bold y Redeban, tal como vienen. Neto = vendido − comisión − retenciones (y préstamos, si los hay).</p>
+        <p className="m-contexto">Las cifras son las de las liquidaciones de cada proveedor, tal como vienen. Neto = vendido − comisión − retenciones (y préstamos, si los hay).</p>
       </>))}
     </>
   );
