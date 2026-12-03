@@ -15,7 +15,7 @@ import { Icono } from "./Iconos";
 import { useMarco } from "./Marco";
 
 const PUEDEN_SESION = ["dueno", "encargada", "soporte", "lider", "responsable_punto"];
-const LLENAN_REGISTRO = ["dueno", "lider", "responsable_punto"];
+const LLENAN_REGISTRO = ["dueno", "encargada", "lider", "responsable_punto"];
 const redondo = (n: number | null) => (n == null ? "—" : `${Math.round(n)} %`);
 
 // ---------------------------------------------------------------------------------

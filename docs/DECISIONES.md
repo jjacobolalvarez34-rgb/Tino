@@ -427,6 +427,11 @@ Milagros se quedan quietos en tino-pruebas (nada se borra) y no se usan para nad
 solo la empresa de demostración. Pendiente de Jacobo: si le pide a Milagros borrar o archivar sus datos.
 Rumbo y orden: docs/PLAN.md §0.
 
+### D-070 · Datos de Milagros se quedan, roles aprobados y la encargada llena el registro del día
+3 dic 2026. Decisiones de Jacobo: (1) los datos reales de Milagros se quedan en tino-pruebas porque sirven
+mucho (siguen solo ahí, nunca en demos ni commits); (2) se aprueba el diseño de roles configurables de
+docs/ROLES.md (D-066) y se construye; (3) la encargada también llena el registro del día (0018).
+
 ## Pendientes
 
 ### P-002 · ¿Un usuario en varias empresas?

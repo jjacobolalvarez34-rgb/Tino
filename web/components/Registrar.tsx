@@ -14,8 +14,8 @@ import { useMarco } from "./Marco";
 import { RegistroDia } from "./RegistroDia";
 
 type Tipo = "registro" | "observacion" | "compromiso" | "evaluacion" | "objetivo" | "sesion" | "meta";
-// Quién llena el registro del día: el responsable (de su punto), el lider y el dueño (0015).
-const LLENAN_REGISTRO = ["dueno", "lider", "responsable_punto"];
+// Quién llena el registro del día: dueño, encargada y lider; el responsable, de su punto (0015, 0018).
+const LLENAN_REGISTRO = ["dueno", "encargada", "lider", "responsable_punto"];
 const TIPOS: { id: Tipo; titulo: string; detalle: string; icono: string }[] = [
   { id: "registro", titulo: "Registro del día", detalle: "Clientes atendidos y lo que hizo cada una, con + y −", icono: "dia" },
   { id: "observacion", titulo: "Observación", detalle: "Lo que vio hoy: coaching, cliente incógnito…", icono: "ojo" },

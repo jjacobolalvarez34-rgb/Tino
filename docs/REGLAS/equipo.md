@@ -61,7 +61,8 @@ marcados ⚑ se leen de `empresa_config` y nunca se escriben fijos en el código
 
 - **Registro del día**: por persona, punto y día, los clientes atendidos (fijo: es la base de la
   conversión) y un contador por cada indicador de la empresa. Una sola fila por persona, punto,
-  día y origen. Lo llenan el responsable de punto (solo su punto), el lider y el dueño.
+  día y origen. Lo llenan el dueño, la encargada y el lider en todos los puntos, y el responsable de punto
+  solo en el suyo (D-070).
 - **Origen**: "manual" o "integracion" (otra aplicación, en el futuro). Si el mismo día hay
   de los dos, se guardan y se muestran los dos; para los porcentajes cuenta el manual.
 - **Correcciones**: libres el mismo día (hora de Bogotá); después, solo con nota. Nada se borra:

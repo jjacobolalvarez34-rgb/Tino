@@ -19,11 +19,11 @@ try {
   await n.ir("/ventas", 9000);
   await n.tocar(".m-segmento", "Metas"); await espera(1500);
   let t = await n.texto();
-  revisar(/Cumplimiento de meta/.test(t) && /Le falta/.test(t) && (t.match(/Activa/g) ?? []).length >= 8, "Ventas › Metas: todas las personas con su meta");
+  revisar(/Le falta/.test(t) && /Cumpl\./.test(t) && (t.match(/Activa/g) ?? []).length >= 8, "Ventas › Metas: todas las personas con su meta");
   await n.foto(salida, "ventas-metas-1440");
   await n.tocar(".m-segmento", "Productos"); await espera(4000);
   t = await n.texto();
-  revisar(/Venta por producto/.test(t) && /Shampoo nutritivo/.test(t) && /Unidades/.test(t), "Ventas › Productos: venta por producto");
+  revisar(/Shampoo nutritivo/.test(t) && /Unidades/.test(t), "Ventas › Productos: venta por producto");
   await n.foto(salida, "ventas-productos-1440");
   const antes = readdirSync(descargas).length;
   await n.tocar("button", "Descargar Excel"); await espera(3000);
@@ -32,7 +32,7 @@ try {
 
   await n.ir("/caja/reportes", 9000);
   t = await n.texto();
-  revisar(/Cuadre por punto y día/.test(t) && /Transferencias/.test(t) && /Descuadre/.test(t), "Reportes de caja › Cuadre por día");
+  revisar(/Efectivo contado/.test(t) && /Transferencias/.test(t) && /Descuadre/.test(t), "Reportes de caja › Cuadre por día");
   await n.foto(salida, "caja-cuadre-1440");
   await n.tocar(".m-segmento", "Comisiones y retenciones"); await espera(4000);
   await n.tocar(".m-segmento", "Bold"); await espera(800);

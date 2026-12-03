@@ -74,7 +74,7 @@ function Equipo() {
   }, [gente, buscar, inactivas, puntos]);
   const persona = gente?.find((g) => g.id === elegida) ?? null;
   const puedeEditar = ["dueno", "encargada", "soporte", "lider"].includes(yo.rol);
-  const llenaRegistro = ["dueno", "lider", "responsable_punto"].includes(yo.rol);
+  const llenaRegistro = ["dueno", "encargada", "lider", "responsable_punto"].includes(yo.rol);
   const pasoDe = new Map(form?.pasos.map((x) => [x.asesora_id, x.etapa_id]) ?? []);
   const nombreEtapa = new Map(form?.et.map((e) => [e.id, e.nombre]) ?? []);
   const hoyF = hoy();
