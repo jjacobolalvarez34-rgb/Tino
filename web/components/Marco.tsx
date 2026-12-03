@@ -31,17 +31,23 @@ const PRINCIPAL = [
   { ruta: "/ventas", texto: "Ventas", icono: "ventas" },
   { ruta: "/caja", texto: "Caja", icono: "caja" },
 ];
+// Caja tiene sus partes en pestañas (docs/MAPA.md): ya no van sueltas en Más.
+export const CAJA = [
+  { ruta: "/caja", texto: "Día" },
+  { ruta: "/caja/reportes", texto: "Reportes" },
+  { ruta: "/resumen", texto: "Pendientes" },
+  { ruta: "/transferencias", texto: "Transferencias" },
+  { ruta: "/por-confirmar", texto: "Por confirmar" },
+  { ruta: "/sin-origen", texto: "Sin origen" },
+  { ruta: "/descuadres", texto: "Descuadres" },
+];
+// Más: Caja (en el celular no está en la barra de abajo) y Configuración, lo que se pone una vez.
 const MAS = [
-  { ruta: "/caja/reportes", texto: "Reportes de caja", icono: "excel" },
-  { ruta: "/resumen", texto: "Lo que necesita atención", icono: "revisar" },
-  { ruta: "/transferencias", texto: "Transferencias", icono: "transf" },
-  { ruta: "/sin-origen", texto: "Sin origen", icono: "buscar" },
-  { ruta: "/por-confirmar", texto: "Por confirmar", icono: "revisar" },
-  { ruta: "/descuadres", texto: "Descuadres", icono: "caja" },
-  { ruta: "/archivos", texto: "Archivos", icono: "subir" },
-  { ruta: "/puntos", texto: "Puntos de venta", icono: "tienda" },
-  { ruta: "/equipo/ajustes", texto: "Ajustes de Equipo", icono: "ajustes" },
-  { ruta: "/usuarios", texto: "Usuarios", icono: "gente", roles: ["dueno", "soporte"] },
+  { grupo: "Caja", ruta: "/caja", texto: "Caja del día y reportes", icono: "caja" },
+  { grupo: "Configuración", ruta: "/puntos", texto: "Puntos de venta", icono: "tienda" },
+  { grupo: "Configuración", ruta: "/archivos", texto: "Archivos", icono: "subir" },
+  { grupo: "Configuración", ruta: "/equipo/ajustes", texto: "Ajustes de Equipo", icono: "ajustes" },
+  { grupo: "Configuración", ruta: "/usuarios", texto: "Usuarios", icono: "gente", roles: ["dueno", "soporte"] },
 ];
 
 export function Marco({ children }: { children: React.ReactNode }) {
@@ -104,6 +110,9 @@ export function Marco({ children }: { children: React.ReactNode }) {
   if (!yo || !cfg) return <main className="m-pagina" aria-busy="true"><div className="m-esqueleto" style={{ height: 40, width: 220 }} /><div className="m-esqueleto" style={{ height: 160 }} /></main>;
 
   const activa = (r: string) => ruta === r || ruta.startsWith(r + "/");
+  const enCaja = CAJA.some((c) => activa(c.ruta));
+  // En Caja, la pestaña activa es la más específica (/caja/reportes antes que /caja).
+  const pestana = CAJA.filter((c) => activa(c.ruta)).sort((a, b) => b.ruta.length - a.ruta.length)[0]?.ruta;
   return (
     <Ctx.Provider value={{ yo, config: cfg, avisar, registrar, version, verRecorrido }}>
       <a className="m-saltar" href="#contenido">Saltar al contenido</a>
@@ -116,17 +125,26 @@ export function Marco({ children }: { children: React.ReactNode }) {
             <span className="m-registrar-boton"><Icono id="mas" /></span>Registrar
           </button>
           {PRINCIPAL.map((m) => (
-            <Link key={m.ruta} href={m.ruta} className="m-destino" aria-current={activa(m.ruta) ? "page" : undefined}
+            <Link key={m.ruta} href={m.ruta} className="m-destino" aria-current={(m.ruta === "/caja" ? enCaja : activa(m.ruta)) ? "page" : undefined}
               data-recorrido={m.ruta === "/equipo" ? "equipo" : undefined} onClick={(e) => irA(e, m.ruta)}>
               <span className="m-destino-icono"><Icono id={m.icono} /></span>{m.texto}
             </Link>
           ))}
           <button className="m-destino" onClick={() => setMas(true)} aria-haspopup="dialog"
-            aria-current={MAS.some((m) => activa(m.ruta)) ? "page" : undefined}>
+            aria-current={!enCaja && MAS.some((m) => activa(m.ruta)) ? "page" : undefined}>
             <span className="m-destino-icono"><Icono id="puntos3" /></span>Más
           </button>
         </nav>
-        <main id="contenido" className="m-pagina">{children}</main>
+        <main id="contenido" className="m-pagina">
+          {enCaja && (
+            <nav className="m-pestanas" aria-label="Partes de Caja">
+              {CAJA.map((c) => (
+                <Link key={c.ruta} href={c.ruta} className="m-pestana" aria-current={pestana === c.ruta ? "page" : undefined}>{c.texto}</Link>
+              ))}
+            </nav>
+          )}
+          {children}
+        </main>
         <nav className="m-barra" aria-label="Pantallas">
           {PRINCIPAL.slice(0, 2).map((m) => (
             <Link key={m.ruta} href={m.ruta} className="m-destino" aria-current={activa(m.ruta) ? "page" : undefined}
@@ -149,8 +167,9 @@ export function Marco({ children }: { children: React.ReactNode }) {
       <HojaInferior abierta={mas} titulo="Más" alCerrar={() => setMas(false)}>
         <p className="m-contexto">{yo.empresa} · {yo.nombre}</p>
         <ul className="m-lista">
-          {MAS.filter((m) => !("roles" in m) || (m.roles as string[]).includes(yo.rol)).map((m) => (
+          {MAS.filter((m) => !("roles" in m) || (m.roles as string[]).includes(yo.rol)).map((m, i, lista) => (
             <li key={m.ruta}>
+              {(i === 0 || lista[i - 1].grupo !== m.grupo) && <h3 className="m-mas-grupo">{m.grupo}</h3>}
               <Link href={m.ruta} className="m-fila" onClick={(e) => irA(e, m.ruta)}>
                 <span className="m-fila-icono"><Icono id={m.icono} /></span>
                 <span className="m-fila-texto"><b>{m.texto}</b></span>

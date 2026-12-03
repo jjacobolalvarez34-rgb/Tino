@@ -2,7 +2,6 @@
 // Reportes de Caja (docs/MAPA.md, 0016): el recopilado del cuadre por punto y día, para finanzas, y
 // las comisiones y retenciones de los datáfonos por punto y mes, con filtro Bold o Redeban. Las
 // cifras de los datáfonos son las de sus liquidaciones: Tino no calcula impuestos.
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Marco, useMarco } from "@/components/Marco";
 import { Icono } from "@/components/Iconos";
@@ -10,7 +9,7 @@ import { Tabla } from "@/components/Tabla";
 import { puntos as leerPuntos } from "@/lib/datos";
 import { fecha, hoyBogota, nombreMes, pesos } from "@/lib/formato";
 import { comisiones as leerComisiones, cuadre as leerCuadre, type Comision, type CuadreDia } from "@/lib/reportes";
-import { textoDeError } from "@/lib/supabase";
+import { base, textoDeError } from "@/lib/supabase";
 
 export default function PaginaReportesCaja() {
   return <Marco><Reportes /></Marco>;
@@ -26,23 +25,30 @@ function Reportes() {
   const { config, avisar, version } = useMarco();
   const t = config.textos;
   const [vista, setVista] = useState<"cuadre" | "comisiones">("cuadre");
-  const [mes, setMes] = useState(hoyBogota().slice(0, 7));
+  const [mes, setMes] = useState<string | null>(null);
   const [fuente, setFuente] = useState<"" | "bold" | "redeban">("");
   const [puntos, setPuntos] = useState<Record<string, string>>({});
   const [cuadre, setCuadre] = useState<CuadreDia[] | null>(null);
   const [coms, setComs] = useState<Comision[] | null>(null);
   const [error, setError] = useState("");
 
-  const [desde, finMes] = mesDe(mes + "-01");
+  const [desde, finMes] = mesDe((mes ?? hoyBogota().slice(0, 7)) + "-01");
   const hasta = finMes < hoyBogota() ? finMes : hoyBogota();
   useEffect(() => { leerPuntos().then(setPuntos).catch((e) => setError(textoDeError(e))); }, []);
+  // Abre en el último mes con días cargados (el 1 de cada mes, el mes en curso todavía está vacío).
   useEffect(() => {
+    base().from("jornada").select("fecha").order("fecha", { ascending: false }).limit(1)
+      .then(({ data }) => setMes((data?.[0]?.fecha as string | undefined)?.slice(0, 7) ?? hoyBogota().slice(0, 7)));
+  }, []);
+  useEffect(() => {
+    if (!mes) return;
     setError("");
     if (vista === "cuadre") { setCuadre(null); leerCuadre(desde, hasta).then(setCuadre).catch((e) => setError(textoDeError(e))); }
     else { setComs(null); leerComisiones(desde, hasta).then(setComs).catch((e) => setError(textoDeError(e))); }
-  }, [vista, desde, hasta, version]);
+  }, [vista, desde, hasta, version, mes]);
 
   function moverMes(n: number) {
+    if (!mes) return;
     const [a, m] = mes.split("-").map(Number);
     setMes(new Date(Date.UTC(a, m - 1 + n, 1)).toISOString().slice(0, 7));
   }
@@ -68,7 +74,6 @@ function Reportes() {
   return (
     <>
       <header className="m-encabezado">
-        <Link href="/caja" className="m-volver" style={{ display: "inline-flex" }}><Icono id="izquierda" />Caja del día</Link>
         <h1>Reportes de caja</h1>
         <p className="m-contexto">Para finanzas: el cuadre de cada {t.punto} y día, y lo que cobran los datáfonos.</p>
       </header>
@@ -80,7 +85,7 @@ function Reportes() {
         <div className="m-periodo" role="group" aria-label="Mes">
           <button className="m-icono-boton" onClick={() => moverMes(-1)} aria-label="Mes anterior"><Icono id="izquierda" /></button>
           <span className="m-periodo-texto">{nombreMes(desde)}</span>
-          <button className="m-icono-boton" onClick={() => moverMes(1)} aria-label="Mes siguiente" disabled={mes >= hoyBogota().slice(0, 7)}><Icono id="derecha" /></button>
+          <button className="m-icono-boton" onClick={() => moverMes(1)} aria-label="Mes siguiente" disabled={!mes || mes >= hoyBogota().slice(0, 7)}><Icono id="derecha" /></button>
         </div>
         {vista === "comisiones" && (
           <div className="m-segmentos m-segmentos-chicos" role="group" aria-label="Datáfono">
@@ -93,7 +98,7 @@ function Reportes() {
       {error && <div className="nota mal" role="alert"><b>{error}</b></div>}
 
       {vista === "cuadre" && (!cuadre && !error ? <div className="m-esqueleto" style={{ height: 240 }} /> : cuadre && (
-        <Tabla titulo={`Cuadre por ${t.punto} y día · ${nombreMes(desde)}`} archivo={`cuadre-${mes}`} avisar={avisar}
+        <Tabla titulo={`Cuadre por ${t.punto} y día · ${nombreMes(desde)}`} archivo={`cuadre-${mes ?? ""}`} avisar={avisar}
           clave={(f) => f.clave} filas={filasCuadre} vacio="No hay días cargados en este mes."
           columnas={[
             { clave: "fecha", titulo: "Día", valor: (f) => f.fecha, mostrar: (f) => fecha(f.fecha) },
@@ -117,7 +122,7 @@ function Reportes() {
           <p className="nota aviso"><span>▲ {sinDesglose} movimiento(s) se cargaron antes de guardar el desglose: tienen el total de retenciones pero no retefuente, reteIVA ni reteICA. Vuelva a cargar esas liquidaciones para verlo completo.</span></p>
         )}
         <Tabla titulo={`Comisiones y retenciones${fuente ? " · " + (fuente === "bold" ? "Bold" : "Redeban") : ""} · ${nombreMes(desde)}`}
-          archivo={`comisiones-${fuente || "todos"}-${mes}`} avisar={avisar} clave={(f) => f.clave} filas={filasComs}
+          archivo={`comisiones-${fuente || "todos"}-${mes ?? ""}`} avisar={avisar} clave={(f) => f.clave} filas={filasComs}
           vacio="No hay liquidaciones de datáfonos en este mes. Se suben en Archivos (reportes de Bold o Redeban)."
           columnas={[
             { clave: "punto", titulo: t.Punto, valor: (f) => (f.punto_id ? puntos[f.punto_id] ?? "" : `Sin ${t.punto} asignado`) },
