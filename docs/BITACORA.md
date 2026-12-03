@@ -15,6 +15,25 @@ Dudas:
 -
 ```
 
+## 2026-12-03 (3) · Guía 15/15, otros datáfonos aplicados y arranque del paso 2 de roles (en pausa)
+
+Hecho:
+- Guía de la dueña (docs/INSTRUCTIVO/duena.md) al día: Ventas (metas, productos, Excel), Caja (pestañas y
+  reportes), Productos y Más; 15 de 15 pasos comprobados por el agente.
+- Cómo van: si el mes en curso no tiene registros, muestra el mes pasado completo y lo dice.
+- Demo: registros del día y venta por persona hasta ayer (siembra incremental, sin repetir).
+- 0021 (otros datáfonos) aplicada en tino-pruebas; reportes probados de nuevo en el navegador (7/7).
+- docs/OPERACION/datafonos.md: cómo configurar un proveedor nuevo por perfil.
+- docs/ROLES.md: método del paso 2 (equivalencias por tabla y política, comprobación de las 7 × N celdas).
+
+Sigue (roles, paso 2, migración 0022):
+- Las 96 políticas con roles salen de la base local (lista guardada fuera del repo en
+  Tino-datos/trabajo/politicas_roles.txt; se vuelve a sacar con la consulta a pg_policies de la bitácora).
+- Armar la tabla de equivalencias (tabla, política, grupo de roles → permiso), comprobarla contra los 7 roles,
+  reescribir con alter policy y las funciones de ayuda a mano, y exigir las 527 pruebas sin cambios.
+- Pedirle a Jacobo reportes reales de otros datáfonos para tests/casos/.
+- Producción: "conexion" sigue vacía en produccion.json.
+
 ## 2026-12-03 (2) · Otros datáfonos además de Bold y Redeban (en pausa)
 
 Hecho:
