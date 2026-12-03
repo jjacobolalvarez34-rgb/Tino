@@ -15,6 +15,17 @@ Dudas:
 -
 ```
 
+## 2026-12-02 · Precios de la competencia en restaurantes (anotado desde la sesión de Nef)
+Hecho:
+- `docs/NEGOCIO/precios-competencia-restaurantes.md`: precios de Fudo, Alegra POS, Vendty, Siigo POS Gastrobar,
+  Loggro Restobar y Toteat, con lo que de verdad paga un restaurante y lo que más molesta de cada uno. Enlazado
+  desde `docs/NEGOCIO/precios.md`. Pedido de Jacobo para ponerle precio a Tino Restaurante.
+Falta:
+- Definir el precio de Tino Restaurante (no se decidió nada).
+- Confirmar los precios en las páginas oficiales antes de usarlos en una venta.
+Dudas:
+- Ninguna.
+
 ## 2026-11-29 · Reportes de administración (paso 3 del plan, en pausa)
 
 Hecho:

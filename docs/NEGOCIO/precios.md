@@ -52,3 +52,8 @@ tino-pruebas puede seguir en el plan gratis de Supabase: es el laboratorio.
 
 En la página sale como "Próximamente": funcionar sin internet, leer solos los avisos de
 transferencia del correo, y más bancos y datáfonos.
+
+## Competencia (restaurantes)
+
+Precios de los programas para restaurantes en Colombia (Fudo, Alegra, Vendty, Siigo, Loggro, Toteat), como
+referencia para Tino Restaurante: `docs/NEGOCIO/precios-competencia-restaurantes.md` (consultados el 2 dic 2026).
