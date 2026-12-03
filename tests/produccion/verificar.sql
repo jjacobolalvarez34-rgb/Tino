@@ -19,7 +19,7 @@ begin
   select string_agg(t.table_name, ', ') into v
   from information_schema.tables t
   where t.table_schema = 'public' and t.table_type = 'BASE TABLE'
-    and t.table_name not in ('empresa', 'festivo', 'causa_descuadre')
+    and t.table_name not in ('empresa', 'festivo', 'causa_descuadre', 'permiso')
     and not exists (select 1 from information_schema.columns c
                     where c.table_schema = 'public' and c.table_name = t.table_name and c.column_name = 'empresa_id');
   if v is not null then raise exception 'FALLÓ: tablas sin empresa_id: %', v; end if;
@@ -51,7 +51,7 @@ begin
   -- 6. Las tablas de datos tienen auditoría.
   select string_agg(c.relname, ', ') into v
   from pg_class c join pg_namespace n on n.oid = c.relnamespace
-  where n.nspname = 'public' and c.relkind = 'r' and c.relname not in ('auditoria', 'festivo', 'causa_descuadre')
+  where n.nspname = 'public' and c.relkind = 'r' and c.relname not in ('auditoria', 'festivo', 'causa_descuadre', 'permiso')
     and not exists (select 1 from pg_trigger g where g.tgrelid = c.oid and g.tgname like '%auditoria%' and not g.tgisinternal);
   if v is not null then raise notice 'AVISO  Tablas sin auditoría (revisar si es a propósito): %', v;
   else raise notice 'OK  Todas las tablas de datos tienen auditoría'; end if;

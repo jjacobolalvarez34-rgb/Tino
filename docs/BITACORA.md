@@ -15,6 +15,29 @@ Dudas:
 -
 ```
 
+## 2026-12-03 · Reportes listos, menú ordenado, catálogo y base de los roles
+
+Hecho:
+- Decisiones de Jacobo (D-070): los datos de Milagros se quedan en pruebas; roles aprobados; la encargada
+  llena el registro del día.
+- 0017 y 0018 aplicadas: venta por producto pasa de 10 s a menos de 1 s (la empresa y el alcance se
+  averiguan una vez). La encargada llena el registro del día (base y web).
+- Reportes comprobados en el navegador (tests/demo/capturas_reportes.mjs): Metas, Productos, Descargar
+  Excel, cuadre por día, comisiones de Bold. Los reportes de caja abren en el último mes con datos.
+- Menú ordenado: Caja con pestañas (Día, Reportes, Pendientes, Transferencias, Por confirmar, Sin origen,
+  Descuadres); Más con Caja y Configuración (Puntos, Productos, Archivos, Ajustes de Equipo, Usuarios).
+- Catálogo (0019): secciones, orden, precio con vigencia (cambiar_precio) y puntos donde se vende (ninguno =
+  todos). Pantalla Configuración › Productos, probada en el navegador (tests/demo/capturas_productos.mjs).
+- Demo: catálogo con 3 secciones y precios. Se deshicieron dos archivos de la demo que se habían cargado dos
+  veces (la huella dependía del día); la siembra ya no duplica.
+- Roles, paso 1 (0020): permisos fijos, roles por empresa equivalentes a los de hoy, rol de cada usuario,
+  tiene_permiso, mis_permisos, rol de soporte oculto y «siempre queda quien administre». Nadie ve nada
+  distinto todavía. 521 pruebas de permisos en verde. Aplicada en tino-pruebas.
+
+Sigue (roles, docs/ROLES.md): 0021 pasa las políticas de roles fijos a permisos con prueba de equivalencia
+celda por celda; la web usa mis_permisos; pantalla de Roles; alcance por varios puntos; «Ver como».
+Producción: "conexion" sigue vacía en produccion.json.
+
 ## 2026-12-02 · Precios de la competencia en restaurantes (anotado desde la sesión de Nef)
 Hecho:
 - `docs/NEGOCIO/precios-competencia-restaurantes.md`: precios de Fudo, Alegra POS, Vendty, Siigo POS Gastrobar,
