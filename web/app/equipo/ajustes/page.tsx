@@ -33,9 +33,9 @@ const UMBRALES = [
 ];
 
 function Ajustes() {
-  const { yo, avisar, config } = useMarco();
+  const { yo, avisar, config, puede: permite } = useMarco();
   const t = config.textos;
-  const puede = ["dueno", "encargada", "soporte", "lider"].includes(yo.rol);
+  const puede = permite("ajustes_equipo");
   const [items, setItems] = useState<Item[] | null>(null);
   const [umbral, setUmbral] = useState<Record<string, string>>({});
   const [palabras, setPalabras] = useState<Record<string, string>>({});
@@ -46,7 +46,7 @@ function Ajustes() {
   const [nuevoInd, setNuevoInd] = useState("");
   const [baseInd, setBaseInd] = useState<Indicador["base"]>("atendidos");
   const [usando, setUsando] = useState(false);
-  const editaTextos = ["dueno", "soporte"].includes(yo.rol);
+  const editaTextos = permite("ajustes_empresa");
 
   useEffect(() => {
     Promise.all([

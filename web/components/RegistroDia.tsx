@@ -23,7 +23,7 @@ export function RegistroDia({ formId, gente, puntos, alGuardar, alError }: {
 }) {
   const { yo, config } = useMarco();
   const t = config.textos;
-  const fijo = yo.rol === "responsable_punto" ? yo.punto_id : null;
+  const fijo = yo.punto_id;
   const [punto, setPunto] = useState(fijo ?? (Object.keys(puntos).length === 1 ? Object.keys(puntos)[0] : ""));
   const [dia, setDia] = useState(hoy());
   const [lista, setLista] = useState<Indicador[] | null>(null);

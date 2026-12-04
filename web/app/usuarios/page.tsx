@@ -32,7 +32,7 @@ async function api(metodo: "GET" | "POST", cuerpo?: Record<string, unknown>) {
 }
 
 function Usuarios() {
-  const { yo, avisar, config } = useMarco();
+  const { yo, avisar, config, puede: permite } = useMarco();
   const t = config.textos;
   const ROL: Record<string, string> = {
     dueno: "Dueño", encargada: "Encargada", finanzas: "Finanzas", asesora: t.Persona, soporte: "Soporte de Tino",
@@ -46,7 +46,7 @@ function Usuarios() {
   const [entrega, setEntrega] = useState<Entrega | null>(null);
   const [editando, setEditando] = useState<string | null>(null);
   const [recarga, setRecarga] = useState(0);
-  const puede = ["dueno", "soporte"].includes(yo.rol);
+  const puede = permite("gestionar_usuarios");
 
   useEffect(() => {
     if (!puede) return;

@@ -22,9 +22,9 @@ const pesosAEntero = (t: string) => Number(t.replace(/\D/g, "")) || 0;
 const formatoPesos = (t: string) => { const n = t.replace(/\D/g, ""); return n ? "$ " + Number(n).toLocaleString("es-CO") : ""; };
 
 function Productos() {
-  const { yo, avisar, config, version } = useMarco();
+  const { yo, avisar, config, version, puede: permite } = useMarco();
   const t = config.textos;
-  const puede = ["dueno", "encargada", "soporte"].includes(yo.rol);
+  const puede = permite("editar_productos");
   const [secciones, setSecciones] = useState<Seccion[] | null>(null);
   const [productos, setProductos] = useState<Producto[] | null>(null);
   const [puntos, setPuntos] = useState<Record<string, string>>({});

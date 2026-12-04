@@ -28,7 +28,7 @@ export default function PaginaEquipo() {
 }
 
 function Equipo() {
-  const { config, version, yo, registrar, verRecorrido } = useMarco();
+  const { config, version, yo, registrar, verRecorrido, puede } = useMarco();
   const t = config.textos;
   const params = useSearchParams();
   const router = useRouter();
@@ -42,7 +42,7 @@ function Equipo() {
   const [recarga, setRecarga] = useState(0);
   const [form, setForm] = useState<{ pend: DatosPendientes; ind: Indicador[]; et: Etapa[]; pasos: Paso[] } | null>(null);
   const [periodo, setPeriodo] = useState<Periodo>("mes");
-  const [punto, setPunto] = useState(yo.rol === "responsable_punto" && yo.punto_id ? yo.punto_id : "");
+  const [punto, setPunto] = useState(yo.punto_id ?? "");
   const [revisado, setRevisado] = useState(false);
 
   useEffect(() => {
@@ -73,8 +73,8 @@ function Equipo() {
           || g.puntos.some((a) => (puntos[a.punto_id] ?? "").toLowerCase().includes(q))));
   }, [gente, buscar, inactivas, puntos]);
   const persona = gente?.find((g) => g.id === elegida) ?? null;
-  const puedeEditar = ["dueno", "encargada", "soporte", "lider"].includes(yo.rol);
-  const llenaRegistro = ["dueno", "encargada", "lider", "responsable_punto"].includes(yo.rol);
+  const puedeEditar = puede("gestionar_personas");
+  const llenaRegistro = puede("registrar_dia");
   const pasoDe = new Map(form?.pasos.map((x) => [x.asesora_id, x.etapa_id]) ?? []);
   const nombreEtapa = new Map(form?.et.map((e) => [e.id, e.nombre]) ?? []);
   const hoyF = hoy();
@@ -155,7 +155,7 @@ function Equipo() {
           <button className="m-segmento" aria-pressed={periodo === "mes"} onClick={() => setPeriodo("mes")}>Este mes</button>
           <button className="m-segmento" aria-pressed={periodo === "semana"} onClick={() => setPeriodo("semana")}>Esta semana</button>
         </div>
-        {yo.rol !== "responsable_punto" && Object.keys(puntos).length > 1 && (
+        {!yo.punto_id && Object.keys(puntos).length > 1 && (
           <select aria-label={`Ver un ${t.punto}`} value={punto} onChange={(e) => setPunto(e.target.value)}>
             <option value="">Todo el {t.equipo.toLowerCase()}</option>
             {Object.entries(puntos).map(([id, n]) => <option key={id} value={id}>{n}</option>)}
@@ -459,7 +459,7 @@ function Ficha({ persona, puntos, puedeEditar, alCambiar }: {
 function PasoDelCiclo({ persona, etapas, historia, alCambiar }: {
   persona: Persona; etapas: Etapa[]; historia: HistoriaPaso[]; alCambiar: () => void;
 }) {
-  const { yo, avisar, config } = useMarco();
+  const { yo, avisar, config , puede: permite } = useMarco();
   const t = config.textos;
   const [abierto, setAbierto] = useState(false);
   const [etapa, setEtapa] = useState("");
@@ -468,8 +468,8 @@ function PasoDelCiclo({ persona, etapas, historia, alCambiar }: {
   const actual = historia[0];
   const nombre = new Map(etapas.map((e) => [e.id, e.nombre]));
   const hoyF = hoy();
-  const puede = ["dueno", "encargada", "soporte", "lider"].includes(yo.rol)
-    || (yo.rol === "responsable_punto" && persona.puntos.some((a) => a.punto_id === yo.punto_id && (!a.hasta || a.hasta >= hoyF)));
+  const puede = permite("cambiar_paso")
+    && (!yo.punto_id || persona.puntos.some((a) => a.punto_id === yo.punto_id && (!a.hasta || a.hasta >= hoyF)));
 
   async function guardar(e: React.FormEvent) {
     e.preventDefault();

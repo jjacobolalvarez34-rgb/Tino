@@ -16,6 +16,8 @@ import { Registrar } from "./Registrar";
 export type Yo = { id: string; nombre: string; rol: string; empresa_id: string; empresa: string; punto_id: string | null };
 type Contexto = {
   yo: Yo; config: Config; avisar: (texto: string) => void;
+  // Lo que la persona puede, según su rol (0020–0022). La pantalla solo esconde botones: la base revisa igual.
+  puede: (permiso: string) => boolean;
   registrar: (persona?: string, tipo?: string, dia?: string) => void; version: number; verRecorrido: (nombre?: NombreRecorrido) => void;
 };
 const Ctx = createContext<Contexto | null>(null);
@@ -48,11 +50,13 @@ const MAS = [
   { grupo: "Configuración", ruta: "/productos", texto: "Productos", icono: "ventas" },
   { grupo: "Configuración", ruta: "/archivos", texto: "Archivos", icono: "subir" },
   { grupo: "Configuración", ruta: "/equipo/ajustes", texto: "Ajustes de Equipo", icono: "ajustes" },
-  { grupo: "Configuración", ruta: "/usuarios", texto: "Usuarios", icono: "gente", roles: ["dueno", "soporte"] },
+  { grupo: "Configuración", ruta: "/usuarios", texto: "Usuarios", icono: "gente", permiso: "gestionar_usuarios" },
 ];
 
 export function Marco({ children }: { children: React.ReactNode }) {
   const [yo, setYo] = useState<Yo | null>(null);
+  const [permisos, setPermisos] = useState<string[]>([]);
+  const puede = useCallback((p: string) => permisos.includes(p), [permisos]);
   const [cfg, setCfg] = useState<Config | null>(null);
   const [error, setError] = useState("");
   const [aviso, setAviso] = useState("");
@@ -81,6 +85,8 @@ export function Marco({ children }: { children: React.ReactNode }) {
       ]);
       if (!u.data || !e.data) { setError("Este usuario no tiene empresa asignada en Tino."); return; }
       setYo({ ...(u.data as Omit<Yo, "empresa">), empresa: (e.data as { nombre: string }).nombre });
+      const { data: ps } = await base().rpc("mis_permisos");
+      setPermisos((ps as string[] | null) ?? []);
       try { setCfg(await leerConfig()); }
       catch { setCfg({ umbral_cumplimiento: null, umbral_dias_sin_seguimiento: null, umbral_compromisos_vencidos: null,
                        dias_proximos: 7, textos: TEXTOS_BASE }); }
@@ -115,7 +121,7 @@ export function Marco({ children }: { children: React.ReactNode }) {
   // En Caja, la pestaña activa es la más específica (/caja/reportes antes que /caja).
   const pestana = CAJA.filter((c) => activa(c.ruta)).sort((a, b) => b.ruta.length - a.ruta.length)[0]?.ruta;
   return (
-    <Ctx.Provider value={{ yo, config: cfg, avisar, registrar, version, verRecorrido }}>
+    <Ctx.Provider value={{ yo, config: cfg, avisar, puede, registrar, version, verRecorrido }}>
       <a className="m-saltar" href="#contenido">Saltar al contenido</a>
       <div className="m-app">
         <nav className="m-riel" aria-label="Pantallas">
@@ -168,7 +174,7 @@ export function Marco({ children }: { children: React.ReactNode }) {
       <HojaInferior abierta={mas} titulo="Más" alCerrar={() => setMas(false)}>
         <p className="m-contexto">{yo.empresa} · {yo.nombre}</p>
         <ul className="m-lista">
-          {MAS.filter((m) => !("roles" in m) || (m.roles as string[]).includes(yo.rol)).map((m, i, lista) => (
+          {MAS.filter((m) => !("permiso" in m) || puede(m.permiso as string)).map((m, i, lista) => (
             <li key={m.ruta}>
               {(i === 0 || lista[i - 1].grupo !== m.grupo) && <h3 className="m-mas-grupo">{m.grupo}</h3>}
               <Link href={m.ruta} className="m-fila" onClick={(e) => irA(e, m.ruta)}>

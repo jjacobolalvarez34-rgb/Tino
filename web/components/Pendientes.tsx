@@ -45,7 +45,7 @@ export function Pendientes({ d, conProximos = true, conAccion = true }: { d: Dat
   const { config, registrar, yo } = useMarco();
   // El responsable de punto solo ve el seguimiento de su punto: si se le mostraran las demás
   // personas, todas saldrían "sin seguimiento reciente" sin serlo.
-  const suPunto = yo.rol === "responsable_punto" ? yo.punto_id : null;
+  const suPunto = yo.punto_id;
   const deSuPunto = (g: Persona) => !suPunto || g.puntos.some((a) => a.punto_id === suPunto && (!a.hasta || a.hasta >= hoyF));
   const t = config.textos;
   const quien = new Map(d.gente.map((g) => [g.id, g]));

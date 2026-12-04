@@ -29,7 +29,7 @@ const TIPOS: { id: Tipo; titulo: string; detalle: string; icono: string }[] = [
 export function Registrar({ abierta, persona, tipo, dia, alCerrar, alGuardar }: {
   abierta: boolean; persona?: string; tipo?: string; dia?: string; alCerrar: () => void; alGuardar: (texto: string) => void;
 }) {
-  const { yo, config } = useMarco();
+  const { yo, config, puede } = useMarco();
   const t = config.textos;
   const [paso, setPaso] = useState<Tipo | null>(null);
   const [gente, setGente] = useState<Persona[] | null>(null);
@@ -66,12 +66,12 @@ export function Registrar({ abierta, persona, tipo, dia, alCerrar, alGuardar }: 
     }
   }, [abierta, persona, tipo, dia]); // eslint-disable-line react-hooks/exhaustive-deps
   const ponerError = useCallback((m: string) => setError(m), []);
-  const tipos = TIPOS.filter((x) => x.id !== "registro" || LLENAN_REGISTRO.includes(yo.rol));
+  const tipos = TIPOS.filter((x) => x.id !== "registro" || puede("registrar_dia"));
 
   const elegida = gente?.find((g) => g.id === quien);
   const puntosDe = useMemo(() => {
     const suyos = elegida?.puntos.map((a) => a.punto_id).filter((p) => p in puntos) ?? [];
-    if (yo.rol === "responsable_punto" && yo.punto_id) return [yo.punto_id];
+    if (yo.punto_id) return [yo.punto_id];
     return suyos.length ? suyos : Object.keys(puntos);
   }, [elegida, puntos, yo]);
   useEffect(() => { if (!puntosDe.includes(punto)) setPunto(puntosDe.length === 1 ? puntosDe[0] : ""); }, [puntosDe]); // eslint-disable-line react-hooks/exhaustive-deps

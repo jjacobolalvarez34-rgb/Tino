@@ -15,6 +15,22 @@ Dudas:
 -
 ```
 
+## 2026-12-03 (4) · Roles: pasos 2 y 3 (en pausa)
+
+Hecho:
+- 0022: TODAS las políticas y funciones pasan de roles fijos a permisos. La migración comprueba celda por celda
+  (grupo de roles de cada política vs. permiso, para los 7 roles) antes de cambiar nada, y al final exige que
+  ninguna política ni función pregunte ya por roles fijos. Dos permisos nuevos: editar_puntos y resolver_nombres.
+  El alcance es usuario.punto_id (vacío = todos). Soporte se reconoce por su rol de sistema.
+- 537 pruebas de permisos en verde (las 527 de antes sin cambios + 10 de roles propios: una «Cajera» solo ve lo
+  de su rol, gana y pierde permisos al instante, alcance por punto). Aplicada en tino-pruebas; Supabase real:
+  66 + 12 + 30 + 7 en verde; la guía de la dueña 15/15.
+- Paso 3 (web): el marco carga mis_permisos y cada pantalla pregunta puede(permiso) en vez del rol; el punto de
+  la persona es su alcance. Compila. **Falta compilar la web completa y probar en el navegador.**
+
+Sigue: compilar y probar (instructivo + capturas), paso 4 (pantalla de Roles y elegir rol en Usuarios: la API
+de usuarios todavía guarda el rol fijo), paso 5 (Ver como).
+
 ## 2026-12-03 (3) · Guía 15/15, otros datáfonos aplicados y arranque del paso 2 de roles (en pausa)
 
 Hecho:

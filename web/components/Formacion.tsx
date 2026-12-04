@@ -48,7 +48,7 @@ function mesPasado(desdeMes: string) {
 export function ComoVan({ indicadores, punto, persona, periodo }: {
   indicadores: Indicador[]; punto?: string; persona?: string; periodo: Periodo;
 }) {
-  const { config, registrar, yo, version } = useMarco();
+  const { config, registrar, yo, version, puede } = useMarco();
   const t = config.textos;
   // Los primeros días de un mes todavía no hay registros: entonces se muestra el mes pasado completo,
   // comparado con el anterior, y se dice así (alterno).
@@ -82,7 +82,7 @@ export function ComoVan({ indicadores, punto, persona, periodo }: {
         <span className="cuerpo">
           <b>Todavía no hay registros del día {alterno ? `ni este mes ni en ${r.nombre}` : r.nombre}.</b>
           <span>Los indicadores salen de lo que se anota al cerrar cada día: clientes atendidos y lo que hizo cada {t.persona}. Un día sin registro no cuenta como cero.</span>
-          {LLENAN_REGISTRO.includes(yo.rol) && (
+          {puede("registrar_dia") && (
             <button className="boton secundario compacto" onClick={() => registrar(persona, "registro")}><Icono id="dia" />Llenar el registro del día</button>
           )}
         </span>
@@ -182,7 +182,7 @@ const DIAS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"];
 export function CalendarioSemana({ compromisos, gente, puntos }: {
   compromisos: Compromiso[]; gente: Persona[]; puntos: Record<string, string>;
 }) {
-  const { config, registrar, yo, version } = useMarco();
+  const { config, registrar, yo, version, puede } = useMarco();
   const t = config.textos;
   const [lunes, setLunes] = useState(() => semanaDe(hoy())[0]);
   const [ses, setSes] = useState<Sesion[] | null>(null);
@@ -195,7 +195,7 @@ export function CalendarioSemana({ compromisos, gente, puntos }: {
 
   const nombre = useMemo(() => new Map(gente.map((g) => [g.id, g.nombre])), [gente]);
   const dias = Array.from({ length: 7 }, (_, i) => correrDias(lunes, i));
-  const puede = PUEDEN_SESION.includes(yo.rol);
+  const puedeSesion = puede("registrar_acompanamiento");
   const hoyF = hoy();
 
   return (
@@ -218,7 +218,7 @@ export function CalendarioSemana({ compromisos, gente, puntos }: {
               <li key={d} className={"m-dia" + (d === hoyF ? " m-dia-hoy" : "") + (vacio ? " m-dia-vacio" : "")}>
                 <div className="m-dia-cabeza">
                   <span><b>{DIAS[i]}</b> <span className="num">{Number(d.slice(8))}</span>{d === hoyF && <span className="chip c-esp">Hoy</span>}</span>
-                  {puede && d >= hoyF && (
+                  {puedeSesion && d >= hoyF && (
                     <button className="m-icono-boton m-dia-mas" aria-label={`Programar una sesión el ${fecha(d)}`}
                       onClick={() => registrar(undefined, "sesion", d)}><Icono id="mas" /></button>
                   )}
@@ -241,7 +241,7 @@ export function CalendarioSemana({ compromisos, gente, puntos }: {
           })}
         </ol>
       )}
-      {puede && (
+      {puedeSesion && (
         <button className="boton secundario" style={{ alignSelf: "flex-start" }} onClick={() => registrar(undefined, "sesion")}>
           <Icono id="birrete" />Programar una sesión
         </button>

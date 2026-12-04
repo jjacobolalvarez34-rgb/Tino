@@ -25,7 +25,7 @@ function Cuadre({ f }: { f: DiaPunto }) {
 }
 
 function Caja() {
-  const { yo, avisar, version } = useMarco();
+  const { yo, avisar, version, puede } = useMarco();
   const [dia_, setDia] = useState(ayer());
   const [filas, setFilas] = useState<DiaPunto[] | null>(null);
   const [error, setError] = useState("");
@@ -39,9 +39,8 @@ function Caja() {
   }, [dia_]);
   useEffect(() => { ver(); }, [ver, version]);
 
-  const puedeCerrar = (f: DiaPunto) => ["dueno", "encargada"].includes(yo.rol)
-    || (["asesora", "responsable_punto"].includes(yo.rol) && yo.punto_id === f.punto_id);
-  const puedeDesbloquear = ["dueno", "encargada"].includes(yo.rol);
+  const puedeCerrar = (f: DiaPunto) => puede("cerrar_dia") && (!yo.punto_id || yo.punto_id === f.punto_id);
+  const puedeDesbloquear = puede("desbloquear_dia");
   const abiertos = (filas ?? []).filter((f) => f.jornada_id && f.estado === "abierta" && puedeCerrar(f));
 
   async function cerrarDias(ids: string[]) {

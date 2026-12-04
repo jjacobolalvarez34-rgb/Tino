@@ -1,11 +1,12 @@
 "use client";
 import { textoDeError } from "@/lib/supabase";
 import { useEffect, useState } from "react";
-import { Programa, useYo } from "@/components/Programa";
+import { Programa } from "@/components/Programa";
 import { SubirArchivos } from "@/components/SubirArchivos";
 import { Cargando, Decidir, Nota, type Pedido } from "@/components/Decidir";
 import { archivos, deshacer } from "@/lib/datos";
 import { PorResolver } from "@/components/PorResolver";
+import { useMarco } from "@/components/Marco";
 import { fecha, fechaHora, miles } from "@/lib/formato";
 
 const FUENTE: Record<string, string> = { excel_dia: "Excel del día", banco: "Extracto del banco", bold: "Reporte de Bold", redeban: "Reporte de Redeban", siigo: "Siigo", correo: "Correo" };
@@ -56,7 +57,7 @@ export default function Archivos() {
 }
 
 function SubirDesdeAqui({ alCambiar }: { alCambiar: () => void }) {
-  const yo = useYo();
-  if (!yo || !["dueno", "encargada", "finanzas", "soporte"].includes(yo.rol)) return null;
+  const { yo, puede } = useMarco();
+  if (!yo || !puede("subir_archivos")) return null;
   return <SubirArchivos empresaId={yo.empresa_id} alCambiar={alCambiar} />;
 }
