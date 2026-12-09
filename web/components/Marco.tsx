@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { base } from "@/lib/supabase";
+import { base, empezarVerComo, mensaje, salirVerComo, textoDeError, verComo, type VerComo } from "@/lib/supabase";
 import { config as leerConfig, type Config } from "@/lib/equipo";
 import { TEXTOS_BASE } from "@/lib/textos";
 import { HojaInferior } from "./HojaInferior";
@@ -51,6 +51,7 @@ const MAS = [
   { grupo: "Configuración", ruta: "/archivos", texto: "Archivos", icono: "subir" },
   { grupo: "Configuración", ruta: "/equipo/ajustes", texto: "Ajustes de Equipo", icono: "ajustes" },
   { grupo: "Configuración", ruta: "/usuarios", texto: "Usuarios", icono: "gente", permiso: "gestionar_usuarios" },
+  { grupo: "Configuración", ruta: "/roles", texto: "Roles", icono: "llave", permiso: "gestionar_roles" },
 ];
 
 export function Marco({ children }: { children: React.ReactNode }) {
@@ -63,6 +64,8 @@ export function Marco({ children }: { children: React.ReactNode }) {
   const [mas, setMas] = useState(false);
   const [reg, setReg] = useState<{ persona?: string; tipo?: string; dia?: string } | null>(null);
   const [version, setVersion] = useState(0);
+  const [mirando, setMirando] = useState<VerComo | null>(null);
+  const [elegirVerComo, setElegirVerComo] = useState(false);
   const reloj = useRef<ReturnType<typeof setTimeout>>();
   const ruta = usePathname();
   const router = useRouter();
@@ -84,7 +87,11 @@ export function Marco({ children }: { children: React.ReactNode }) {
         base().from("empresa").select("nombre").limit(1).maybeSingle(),
       ]);
       if (!u.data || !e.data) { setError("Este usuario no tiene empresa asignada en Tino."); return; }
-      setYo({ ...(u.data as Omit<Yo, "empresa">), empresa: (e.data as { nombre: string }).nombre });
+      // Mirando como otro rol, el punto que cuenta es el que se eligió (vacío = todos).
+      const vc = verComo();
+      setMirando(vc);
+      const fila = u.data as Omit<Yo, "empresa">;
+      setYo({ ...fila, punto_id: vc ? vc.punto : fila.punto_id, empresa: (e.data as { nombre: string }).nombre });
       const { data: ps } = await base().rpc("mis_permisos");
       setPermisos((ps as string[] | null) ?? []);
       try { setCfg(await leerConfig()); }
@@ -143,6 +150,13 @@ export function Marco({ children }: { children: React.ReactNode }) {
           </button>
         </nav>
         <main id="contenido" className="m-pagina">
+          {mirando && (
+            <div className="nota aviso m-ver-como" role="status">
+              <span className="cuerpo"><b>Está viendo Tino como {mirando.nombre}{mirando.punto_nombre ? ` de ${mirando.punto_nombre}` : ""}</b>
+                <span>Es solo para mirar: mientras tanto no se guarda nada.</span></span>
+              <button className="boton secundario compacto" onClick={salirVerComo}>Salir de ver como</button>
+            </div>
+          )}
           {enCaja && (
             <nav className="m-pestanas" aria-label="Partes de Caja">
               {CAJA.map((c) => (
@@ -184,6 +198,15 @@ export function Marco({ children }: { children: React.ReactNode }) {
               </Link>
             </li>
           ))}
+          {(puede("ver_como") || mirando) && (
+            <li>
+              <button className="m-fila" onClick={() => { if (mirando) salirVerComo(); else { setMas(false); setElegirVerComo(true); } }}>
+                <span className="m-fila-icono"><Icono id="ojo" /></span>
+                <span className="m-fila-texto"><b>{mirando ? "Salir de ver como" : "Ver Tino como otro rol"}</b>
+                  <span>{mirando ? `Ahora: ${mirando.nombre}` : "Para revisar qué ve cada persona, sin guardar nada"}</span></span>
+              </button>
+            </li>
+          )}
           <li>
             <button className="m-fila" onClick={() => verRecorrido(recorridoDe(ruta) ?? "inicio")}>
               <span className="m-fila-icono"><Icono id="sol" /></span>
@@ -200,6 +223,10 @@ export function Marco({ children }: { children: React.ReactNode }) {
         </ul>
       </HojaInferior>
 
+      <HojaInferior abierta={elegirVerComo} titulo="Ver Tino como otro rol" alCerrar={() => setElegirVerComo(false)}>
+        {elegirVerComo && <ElegirVerComo alCerrar={() => setElegirVerComo(false)} />}
+      </HojaInferior>
+
       <Registrar abierta={!!reg} persona={reg?.persona} tipo={reg?.tipo} dia={reg?.dia}
         alCerrar={() => setReg(null)}
         alGuardar={(texto) => { setReg(null); avisar(texto); setVersion((v) => v + 1); }} />
@@ -208,5 +235,54 @@ export function Marco({ children }: { children: React.ReactNode }) {
         {aviso && <><Icono id="ok" />{aviso}</>}
       </div>
     </Ctx.Provider>
+  );
+}
+
+// Elegir el rol (y, si se quiere, un punto) para mirar Tino como lo ve esa persona.
+function ElegirVerComo({ alCerrar }: { alCerrar: () => void }) {
+  const t = useMarco().config.textos;
+  const [roles, setRoles] = useState<{ id: string; nombre: string; equivale: string | null }[] | null>(null);
+  const [puntos, setPuntos] = useState<{ id: string; nombre: string }[]>([]);
+  const [rol, setRol] = useState("");
+  const [punto, setPunto] = useState("");
+  const [falta, setFalta] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  useEffect(() => {
+    Promise.all([
+      base().from("rol").select("id,nombre,equivale").eq("activo", true).order("nombre"),
+      base().from("punto_venta").select("id,nombre").eq("activo", true).order("nombre"),
+    ]).then(([r, p]) => {
+      if (r.error || p.error) { setFalta(mensaje(r.error ?? p.error)); return; }
+      setRoles((r.data as { id: string; nombre: string; equivale: string | null }[]) ?? []);
+      setPuntos((p.data as { id: string; nombre: string }[]) ?? []);
+    });
+  }, []);
+  async function ver(e: React.FormEvent) {
+    e.preventDefault();
+    if (!rol) { setFalta("Elija el rol."); return; }
+    setOcupado(true);
+    try { await empezarVerComo(rol, punto || null, puntos.find((p) => p.id === punto)?.nombre ?? null); }
+    catch (er) { setFalta(textoDeError(er)); setOcupado(false); }
+  }
+  if (!roles) return <div className="m-esqueleto" style={{ height: 120 }} />;
+  return (
+    <form className="m-form" onSubmit={ver}>
+      <p className="m-contexto">Tino se ve con los permisos de ese rol, en esta pestaña, hasta que toque «Salir de ver como». No se puede guardar nada mientras tanto, y queda constancia de que lo miró.</p>
+      <div className="campo"><label htmlFor="vc-rol">Rol</label>
+        <select id="vc-rol" value={rol} onChange={(e) => setRol(e.target.value)}>
+          <option value="">Elija el rol</option>
+          {roles.map((r) => <option key={r.id} value={r.id}>{r.nombre}</option>)}
+        </select></div>
+      <div className="campo"><label htmlFor="vc-punto">Como si fuera de</label>
+        <select id="vc-punto" value={punto} onChange={(e) => setPunto(e.target.value)}>
+          <option value="">Todos los {t.puntos}</option>
+          {puntos.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+        </select></div>
+      {falta && <p className="error-campo" role="alert">{falta}</p>}
+      <div className="m-pie-acciones">
+        <button type="button" className="boton secundario" onClick={alCerrar}>Cancelar</button>
+        <button type="submit" className="boton" disabled={ocupado}>{ocupado ? "Abriendo…" : "Ver como este rol"}</button>
+      </div>
+    </form>
   );
 }

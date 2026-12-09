@@ -12,8 +12,41 @@ export function base(): SupabaseClient {
   if (!url || !llave) {
     throw new Error("Faltan NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY (ver web/.env.example).");
   }
-  cliente = createClient(url, llave, { auth: { persistSession: true, autoRefreshToken: true } });
+  // Mirando como otro rol (0023): cada consulta lleva el rol (y el punto) que se mira. La base solo
+  // lo acepta si la persona tiene ver_como, y mientras tanto no deja guardar nada.
+  const vc = verComo();
+  const headers: Record<string, string> = {};
+  if (vc) {
+    headers["x-tino-ver-como"] = vc.rol;
+    if (vc.punto) headers["x-tino-ver-punto"] = vc.punto;
+  }
+  cliente = createClient(url, llave, { auth: { persistSession: true, autoRefreshToken: true }, global: { headers } });
   return cliente;
+}
+
+// «Ver como» vive solo en esta pestaña (sessionStorage): al cerrarla, se vuelve a ser uno mismo.
+export type VerComo = { rol: string; punto: string | null; nombre: string; punto_nombre: string | null };
+const CLAVE_VER_COMO = "tino-ver-como";
+
+export function verComo(): VerComo | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const v = JSON.parse(window.sessionStorage.getItem(CLAVE_VER_COMO) ?? "null") as VerComo | null;
+    return v && /^[0-9a-f-]{36}$/.test(v.rol) ? v : null;
+  } catch { return null; }
+}
+
+// Deja la constancia en la base (tabla ver_como) y recarga la página ya mirando como ese rol.
+export async function empezarVerComo(rol: string, punto: string | null, punto_nombre: string | null) {
+  const { data, error } = await base().rpc("empezar_ver_como", { p_rol: rol, p_punto: punto });
+  if (error) throw new Error(mensaje(error));
+  window.sessionStorage.setItem(CLAVE_VER_COMO, JSON.stringify({ rol, punto, nombre: String(data), punto_nombre }));
+  window.location.reload();
+}
+
+export function salirVerComo() {
+  window.sessionStorage.removeItem(CLAVE_VER_COMO);
+  window.location.reload();
 }
 
 // Lo que la base responde, dicho para una persona (mismos códigos que el programa).

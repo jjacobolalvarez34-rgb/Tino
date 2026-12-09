@@ -1,7 +1,8 @@
 # Roles configurables por empresa (diseño)
 
-Estado: **solo diseño** (D-066). No hay código de esto hasta que Jacobo lo apruebe. Se construye
-después del bloque A de la tarea 011 (Formación).
+Estado (9 dic 2026): **construido**, pasos 1 a 6. Base: 0020 a 0024. Web: Configuración › Roles,
+el rol y el alcance en Usuarios, y «Ver Tino como otro rol» en Más. Falta solo el paso 7 (retirar
+lo viejo), que no urge: ya ninguna política ni función usa `tiene_rol` ni `rol_actual`.
 
 ## Por qué
 

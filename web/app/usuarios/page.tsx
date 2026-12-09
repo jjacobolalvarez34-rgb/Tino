@@ -1,5 +1,6 @@
 "use client";
-// Usuarios: quién entra a Tino y con qué rol. Solo dueño y soporte. Crear no manda ningún
+// Usuarios: quién entra a Tino, con qué rol y en qué puntos. Con el permiso gestionar_usuarios.
+// El rol es cualquiera de la empresa (Configuración › Roles); el alcance es un punto o todos. Crear no manda ningún
 // correo: Tino da una clave temporal que se muestra una sola vez para entregarla en persona, y la
 // persona la cambia la primera vez que entra. Invitar por correo queda para cuando haya correo.
 import { useEffect, useState } from "react";
@@ -14,11 +15,12 @@ export default function PaginaUsuarios() {
   return <Marco><Usuarios /></Marco>;
 }
 
-type Usuario = { id: string; nombre: string; rol: string; punto_id: string | null; activo: boolean; correo: string;
+type Usuario = { id: string; nombre: string; rol: string; rol_id: string | null; punto_id: string | null; activo: boolean; correo: string;
   ultimo_ingreso: string | null; invitado_en: string | null; clave_temporal: boolean; es_yo: boolean };
 type Entrega = { nombre: string; correo: string; clave: string };
 
 const CON_PUNTO = ["asesora", "responsable_punto"];
+export type RolCorto = { id: string; nombre: string; equivale: string | null; sistema: boolean; activo: boolean };
 
 async function api(metodo: "GET" | "POST", cuerpo?: Record<string, unknown>) {
   const { data } = await base().auth.getSession();
@@ -32,12 +34,9 @@ async function api(metodo: "GET" | "POST", cuerpo?: Record<string, unknown>) {
 }
 
 function Usuarios() {
-  const { yo, avisar, config, puede: permite } = useMarco();
+  const { avisar, config, puede: permite } = useMarco();
   const t = config.textos;
-  const ROL: Record<string, string> = {
-    dueno: "Dueño", encargada: "Encargada", finanzas: "Finanzas", asesora: t.Persona, soporte: "Soporte de Tino",
-    lider: "Líder", responsable_punto: `Responsable de ${t.punto}`,
-  };
+  const [roles, setRoles] = useState<RolCorto[]>([]);
   const [lista, setLista] = useState<Usuario[] | null>(null);
   const [puntos, setPuntos] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
@@ -50,7 +49,8 @@ function Usuarios() {
 
   useEffect(() => {
     if (!puede) return;
-    Promise.all([api("GET"), leerPuntos()]).then(([r, p]) => { setLista(r.usuarios); setPuntos(p); })
+    Promise.all([api("GET"), leerPuntos(), base().from("rol").select("id,nombre,equivale,sistema,activo").order("nombre")])
+      .then(([r, p, ro]) => { setLista(r.usuarios); setPuntos(p); setRoles((ro.data as RolCorto[] | null) ?? []); })
       .catch((e) => setError(textoDeError(e)));
   }, [recarga, puede]);
 
@@ -71,18 +71,19 @@ function Usuarios() {
     return <span className="chip c-rev">▲ Sin invitar</span>;
   }
 
-  if (!puede) return <div className="nota aviso"><span>Solo el dueño y soporte administran los usuarios.</span></div>;
+  const nombreRol = (u: Usuario) => roles.find((r) => r.id === u.rol_id)?.nombre ?? "Sin rol";
+  if (!puede) return <div className="nota aviso"><span>Su usuario no administra los usuarios. Si lo necesita, pídaselo al dueño.</span></div>;
   return (
     <>
       <header className="m-encabezado">
         <h1>Usuarios</h1>
-        <p className="m-contexto">Quién entra a Tino y qué puede ver. Crear un usuario no manda ningún correo: Tino le da una clave temporal para entregarla en persona, y la primera vez que entre se la pide cambiar.</p>
+        <p className="m-contexto">Quién entra a Tino, con qué rol y en qué {t.puntos}. Lo que puede hacer cada rol se cambia en Configuración › Roles. Crear un usuario no manda ningún correo: Tino le da una clave temporal para entregarla en persona, y la primera vez que entre se la pide cambiar.</p>
       </header>
       {error && <div className="nota mal" role="alert"><b>{error}</b></div>}
       {entrega && <ClaveTemporal entrega={entrega} alCerrar={() => setEntrega(null)} />}
       {!nuevo
         ? <button className="boton secundario" style={{ alignSelf: "flex-start" }} onClick={() => setNuevo(true)}><Icono id="mas" />Nuevo usuario</button>
-        : <Formulario roles={ROL} puntos={puntos} soySoporte={yo.rol === "soporte"} alCerrar={() => setNuevo(false)}
+        : <Formulario roles={roles} puntos={puntos} alCerrar={() => setNuevo(false)}
             alGuardar={(c) => hacer({ accion: "crear", ...c }, "Usuario creado", { nombre: c.nombre, correo: c.correo })} />}
       {!lista && !error && [0, 1, 2].map((i) => <div key={i} className="m-esqueleto" style={{ height: 64 }} />)}
       {lista && (
@@ -93,13 +94,13 @@ function Usuarios() {
                 <Avatar id={u.id} nombre={u.nombre} />
                 <span className="m-fila-texto">
                   <b>{u.nombre}{u.es_yo ? " (usted)" : ""}</b>
-                  <span>{u.correo} · {ROL[u.rol] ?? u.rol}{u.punto_id ? ` · ${puntos[u.punto_id] ?? ""}` : ""}</span>
+                  <span>{u.correo} · {nombreRol(u)} · {u.punto_id ? puntos[u.punto_id] ?? "" : `Todos los ${t.puntos}`}</span>
                   <span>{estado(u)}</span>
                 </span>
               </div>
               {editando === u.id ? (
-                <Formulario roles={ROL} puntos={puntos} soySoporte={yo.rol === "soporte"} usuario={u} alCerrar={() => setEditando(null)}
-                  alGuardar={(c) => hacer({ accion: "cambiar", id: u.id, rol: c.rol, punto_id: c.punto_id }, "Cambio guardado")} />
+                <Formulario roles={roles} puntos={puntos} usuario={u} alCerrar={() => setEditando(null)}
+                  alGuardar={(c) => hacer({ accion: "cambiar", id: u.id, rol_id: c.rol_id, punto_id: c.punto_id }, "Cambio guardado")} />
               ) : (
                 <div className="m-compromiso-acciones">
                   {u.activo && !u.es_yo && <button className="boton secundario compacto" onClick={() => setConfirmar({ u, accion: "clave_temporal" })}>Clave temporal nueva</button>}
@@ -161,23 +162,27 @@ function ClaveTemporal({ entrega, alCerrar }: { entrega: Entrega; alCerrar: () =
   );
 }
 
-function Formulario({ roles, puntos, soySoporte, usuario, alCerrar, alGuardar }: {
-  roles: Record<string, string>; puntos: Record<string, string>; soySoporte: boolean; usuario?: Usuario;
-  alCerrar: () => void; alGuardar: (c: { correo: string; nombre: string; rol: string; punto_id: string | null }) => void;
+function Formulario({ roles, puntos, usuario, alCerrar, alGuardar }: {
+  roles: RolCorto[]; puntos: Record<string, string>; usuario?: Usuario;
+  alCerrar: () => void; alGuardar: (c: { correo: string; nombre: string; rol_id: string; punto_id: string | null }) => void;
 }) {
+  const { config } = useMarco();
+  const t = config.textos;
+  const activos = roles.filter((r) => r.activo || r.id === usuario?.rol_id);
   const [correo, setCorreo] = useState("");
   const [nombre, setNombre] = useState("");
-  const [rol, setRol] = useState(usuario?.rol ?? "encargada");
+  const [rol, setRol] = useState(usuario?.rol_id ?? activos.find((r) => r.equivale === "encargada")?.id ?? "");
   const [punto, setPunto] = useState(usuario?.punto_id ?? "");
   const [falta, setFalta] = useState("");
-  const necesitaPunto = CON_PUNTO.includes(rol);
+  const necesitaPunto = CON_PUNTO.includes(roles.find((r) => r.id === rol)?.equivale ?? "");
   return (
     <form className="m-form m-tarjeta-suave" onSubmit={(e) => {
       e.preventDefault();
       if (!usuario && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo.trim())) { setFalta("Escriba un correo válido."); return; }
       if (!usuario && nombre.trim().length < 3) { setFalta("Escriba el nombre."); return; }
-      if (necesitaPunto && !punto) { setFalta("Ese rol necesita un punto."); return; }
-      alGuardar({ correo: correo.trim(), nombre: nombre.trim(), rol, punto_id: necesitaPunto ? punto : null });
+      if (!rol) { setFalta("Elija un rol."); return; }
+      if (necesitaPunto && !punto) { setFalta(`Ese rol necesita un ${t.punto}.`); return; }
+      alGuardar({ correo: correo.trim(), nombre: nombre.trim(), rol_id: rol, punto_id: punto || null });
     }}>
       {!usuario && <>
         <div className="campo"><label htmlFor="u-nombre">Nombre</label>
@@ -188,13 +193,14 @@ function Formulario({ roles, puntos, soySoporte, usuario, alCerrar, alGuardar }:
       <div className="m-dos">
         <div className="campo"><label htmlFor="u-rol">Rol</label>
           <select id="u-rol" value={rol} onChange={(e) => setRol(e.target.value)}>
-            {Object.entries(roles).filter(([k]) => k !== "soporte" || soySoporte).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            <option value="">Elija el rol</option>
+            {activos.map((r) => <option key={r.id} value={r.id}>{r.nombre}{r.activo ? "" : " (desactivado)"}</option>)}
           </select></div>
-        {necesitaPunto && <div className="campo"><label htmlFor="u-punto">Punto</label>
+        <div className="campo"><label htmlFor="u-punto">Qué {t.puntos} ve</label>
           <select id="u-punto" value={punto} onChange={(e) => setPunto(e.target.value)}>
-            <option value="">Elija el punto</option>
-            {Object.entries(puntos).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select></div>}
+            <option value="">{necesitaPunto ? `Elija el ${t.punto}` : `Todos los ${t.puntos}`}</option>
+            {Object.entries(puntos).map(([k, v]) => <option key={k} value={k}>Solo {v}</option>)}
+          </select></div>
       </div>
       {falta && <p className="error-campo" role="alert">{falta}</p>}
       <div className="m-pie-acciones">

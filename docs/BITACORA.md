@@ -15,6 +15,29 @@ Dudas:
 -
 ```
 
+## 2026-12-09 · Producción al día, latido y roles terminados
+Hecho:
+- Producción (`bifyhaqlewjlotvnzeil`): 0001 a 0024 aplicadas y verificadas; 70 tablas, sin empresas.
+  La primera corrida dijo «aplicada» y la base quedó vacía (no se sabe por qué); se repitió y se
+  comprobó en la base. La verificación ignora `rls_auto_enable`, el event trigger que Supabase pone
+  en proyectos nuevos.
+- Latido (`web/app/api/latido`, `web/vercel.json`): Vercel lo llama a diario para que Supabase no
+  pause los proyectos. Probado aquí contra pruebas y producción.
+- Roles, pasos 4 a 6 en la web: Configuración › Roles (crear rol copiando otro, permisos por grupo,
+  renombrar, activar o desactivar); en Usuarios se da cualquier rol de la empresa y el alcance (un
+  punto o todos); «Ver Tino como otro rol» en Más, con franja y «Salir». La API de usuarios
+  pregunta por el permiso `gestionar_usuarios`, ya no por el rol viejo.
+- 0024: el freno de «siempre queda alguien que administre usuarios» fallaba al cambiar cualquier
+  rol (miraba `old.rol_id`, que la tabla rol no tiene). Lo encontró la prueba de navegador.
+  558 pruebas locales; `tests/demo/capturas_roles.mjs` 13/13 en tino-pruebas.
+Falta:
+- Jacobo, en Vercel (lo dejó para después): `CRON_SECRET`, `TINO_LATIDO_EXTRA` (producción),
+  `SUPABASE_SERVICE_ROLE_KEY` y Sync fork. Sin eso el latido no corre.
+- Verificación de transferencias para el piloto de Plaza Imperial.
+- Paso 7 de roles (dejar `tiene_rol`/`rol_actual` como envoltorios): no urge, ya nada los usa.
+Dudas:
+- Ninguna nueva.
+
 ## 2026-12-03 (4) · Roles: pasos 2 y 3 (en pausa)
 
 Hecho:
