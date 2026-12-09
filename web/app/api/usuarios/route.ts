@@ -18,7 +18,7 @@ import { NextResponse, type NextRequest } from "next/server";
 export const dynamic = "force-dynamic";
 
 const URL_BASE = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const PUBLICA = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+const PUBLICA = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)!;
 const SERVICIO = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ROLES = ["dueno", "encargada", "finanzas", "asesora", "soporte", "lider", "responsable_punto"];
 const CON_PUNTO = ["asesora", "responsable_punto"];

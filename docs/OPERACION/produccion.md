@@ -58,6 +58,8 @@ RLS en todas las tablas, empresa_id, ninguna política de borrar, sin TRUNCATE, 
 con los permisos de quien consulta, y auditoría. Probado el 20 nov 2026 en una base local nueva:
 0001 a 0012 aplicadas y las 6 verificaciones en verde.
 
+**Hecho el 9 dic 2026:** producción (proyecto `bifyhaqlewjlotvnzeil`) tiene 0001 a 0023 y las verificaciones en verde: 70 tablas, 25 permisos, ninguna empresa. La conexión está en `Tino-datos/produccion_conexion.json` (fuera del repo). Milagros ya no va (D-069): la primera empresa real se crea cuando la dueña del piloto diga que sí. Supabase pone en proyectos nuevos la función `rls_auto_enable` (activa RLS en cada tabla nueva); la verificación la ignora porque no se puede llamar.
+
 ## 3. Respaldos (propuesta: Jacobo decide antes de pagar nada)
 
 | Opción | Qué da | Costo al mes | Contras |
@@ -89,3 +91,18 @@ son ~20 USD.
 
 Costos fijos estimados con la opción C: ~45 USD al mes (Supabase Pro + Vercel Pro), más el dominio.
 Ver también docs/NEGOCIO/precios.md.
+
+## 5. Que Supabase no pause los proyectos
+
+En el plan gratis, un proyecto sin actividad 7 días se pausa y Tino deja de abrir. La web tiene un
+latido (`web/app/api/latido/route.ts`) que Vercel llama solo una vez al día, a las 6:17 a. m. de
+Colombia (`web/vercel.json`): hace una consulta mínima a la base de la web y a las de
+`TINO_LATIDO_EXTRA`. En Vercel → Settings → Environment Variables:
+
+- `CRON_SECRET`: cualquier texto largo inventado. Así solo Vercel puede llamar el latido.
+- `TINO_LATIDO_EXTRA`: la otra base que hay que mantener despierta, como `url|llave pública`
+  (mientras la web apunte a pruebas, ahí va producción; al pasar a producción, ahí va pruebas).
+  Varias, separadas por coma. Solo llaves públicas, nunca la de servicio.
+
+Se revisa en Vercel → Settings → Cron Jobs (botón «Run» para probarlo ya) o abriendo los registros.
+Con Supabase Pro los proyectos no se pausan y el latido sobra, pero no estorba.

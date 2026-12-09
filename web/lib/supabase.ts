@@ -8,7 +8,7 @@ let cliente: SupabaseClient | null = null;
 export function base(): SupabaseClient {
   if (cliente) return cliente;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const llave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const llave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !llave) {
     throw new Error("Faltan NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY (ver web/.env.example).");
   }

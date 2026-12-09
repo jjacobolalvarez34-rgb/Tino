@@ -31,7 +31,7 @@ def conexion(arg):
 
 
 def psql(url, *args, entrada=None):
-    return subprocess.run([PSQL, "-X", "-q", "-v", "ON_ERROR_STOP=1", *args, url], capture_output=True, text=True,
+    return subprocess.run([PSQL, "-X", "-q", "-v", "ON_ERROR_STOP=1", *args, url], capture_output=True, text=True, encoding="utf-8", errors="replace",
                           env=ENV, input=entrada, stdin=None if entrada is not None else subprocess.DEVNULL)
 
 

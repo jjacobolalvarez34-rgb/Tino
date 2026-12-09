@@ -40,7 +40,8 @@ begin
 
   -- 5. Ninguna función pública se salta los permisos; las vistas usan los de quien consulta.
   select string_agg(p.proname, ', ') into v
-  from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prosecdef;
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prosecdef
+    and p.prorettype <> 'event_trigger'::regtype;  -- el «RLS automático» de Supabase: no se puede llamar
   if v is not null then raise exception 'FALLÓ: funciones públicas security definer: %', v; end if;
   select string_agg(c.relname, ', ') into v
   from pg_class c join pg_namespace n on n.oid = c.relnamespace

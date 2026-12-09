@@ -23,7 +23,8 @@ suben desde el `.exe`), la conexión con Siigo y los ajustes de datáfonos y có
 2. **Root Directory:** `web`. El framework se detecta solo (Next.js).
 3. **Environment Variables**, con los valores de Supabase → Project Settings → API:
    - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (la pública, nunca la de servicio)
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` o `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (la pública, nunca la de servicio)
+   - `CRON_SECRET` y `TINO_LATIDO_EXTRA`: para que Supabase no pause los proyectos (docs/OPERACION/produccion.md §5)
 4. **Deploy.** Cada push a la rama elegida vuelve a publicar.
 5. En Supabase → Authentication → URL Configuration, poner la dirección de Vercel
    como **Site URL**.
