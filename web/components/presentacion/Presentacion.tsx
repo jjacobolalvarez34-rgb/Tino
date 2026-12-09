@@ -4,6 +4,8 @@
 // Todos los datos son de ejemplo e inventados (ver ejemplo.ts).
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { MAMUT } from "@/lib/mamut";
+import { CONDICIONES, PLANES, TEXTO_PRINCIPAL, pesosCortos } from "@/lib/precios";
+import { Calculadora } from "./Calculadora";
 import { Chip, Simbolo } from "./Chip";
 import { Contador } from "./Contador";
 import { CopiarNumeros } from "./CopiarNumeros";
@@ -25,6 +27,7 @@ import {
   totalPunto,
 } from "./ejemplo";
 import s from "./presentacion.module.css";
+import pr from "./precios.module.css";
 
 // Variables CSS por elemento (--i para escalonar, --p para las barras).
 const v = (variables: Record<string, string | number>) => variables as CSSProperties;
@@ -105,7 +108,7 @@ function Cabecera() {
           <a href="#descuadres">Descuadres</a>
           <a href="#excel">Excel</a>
           <a href="#equipo">Equipo</a>
-          <a href="/precios">Precios</a>
+          <a href="#precios">Precios</a>
         </nav>
         <BotonSonido />
         <BotonDemo variante="secundario" />
@@ -551,6 +554,81 @@ function NoHace() {
   );
 }
 
+// Precios: antes era la página /precios; ahora es una sección de la portada (Jacobo, 9 dic 2026).
+// Todos los valores salen de web/lib/precios.ts.
+const PREGUNTAS = [
+  {
+    p: "¿Qué pasa con mis datos?",
+    r: "Cada empresa ve solo sus datos: lo cuida la base de datos, no solo la pantalla. Nada se borra: lo que se corrige se anula o se ajusta, y queda quién lo hizo. Los datos son suyos.",
+  },
+  {
+    p: "¿Cómo empiezo?",
+    r: `Con un piloto de ${CONDICIONES.diasPiloto} días a mitad de precio. En la implementación configuramos sus puntos, su banco, sus datáfonos y la forma de sus Excel; después sube los archivos del día y Tino hace el cuadre.`,
+  },
+  {
+    p: "¿Puedo cancelar?",
+    r: "Sí. El plan mensual se cancela cuando quiera; el anual cubre los 12 meses que pagó.",
+  },
+  {
+    p: "¿En qué aparatos funciona?",
+    r: "En el navegador del celular y del computador. Los archivos del día (Excel, extracto del banco y datáfonos) se suben desde cualquiera de los dos.",
+  },
+];
+const PRONTO = ["Funcionar sin internet", "Leer los avisos de Nequi y Daviplata", "Más bancos y datáfonos"];
+
+function Precios() {
+  return (
+    <section id="precios" className={s.seccion} aria-labelledby="t-precios">
+      <div className={`${s.ancho} ${pr.bloque}`}>
+        <CabezaSeccion id="t-precios" antetitulo="Precios" titulo="Pague por punto de venta. Nada más.">
+          <p className={s.texto}>{TEXTO_PRINCIPAL}</p>
+        </CabezaSeccion>
+
+        <div className={pr.planes} role="list" aria-label="Planes">
+          {PLANES.map((p) => (
+            <article key={p.id} role="listitem" className={pr.plan + (p.destacado ? " " + pr.destacado : "")} aria-labelledby={"plan-" + p.id}>
+              {p.destacado && <span className={pr.cinta}>El más elegido</span>}
+              <h3 id={"plan-" + p.id} className={pr.planNombre}>{p.nombre}</h3>
+              <p className={pr.precio}><span className={pr.cifra}>$ {pesosCortos(p.precio)}</span><span className={pr.unidad}> por punto al mes</span></p>
+              <p className={pr.resumen}>{p.resumen}</p>
+              <ul className={pr.incluye}>
+                {p.incluye.map((x) => <li key={x}><span aria-hidden="true" className={pr.chulo}>✓</span>{x}</li>)}
+              </ul>
+            </article>
+          ))}
+        </div>
+
+        <Calculadora />
+
+        <div className={pr.condiciones}>
+          <h3 className={pr.subtitulo}>Condiciones</h3>
+          <dl className={pr.lista}>
+            <div><dt>Mínimo</dt><dd>{CONDICIONES.minimoPuntos} puntos de venta.</dd></div>
+            <div><dt>Implementación</dt><dd>Desde $ {pesosCortos(CONDICIONES.implementacionDesde)}, una sola vez: configuramos sus puntos, su banco, sus datáfonos y la forma de sus Excel.</dd></div>
+            <div><dt>Pago anual</dt><dd>12 meses por el precio de {CONDICIONES.mesesPagadosAlAno}.</dd></div>
+            <div><dt>Precio de fundador</dt><dd>{Math.round(CONDICIONES.descuentoFundador * 100)} % menos, fijo por {CONDICIONES.mesesFundador} meses, para los primeros {CONDICIONES.cuposFundador} clientes.</dd></div>
+            <div><dt>Piloto</dt><dd>{CONDICIONES.diasPiloto} días a mitad de precio.</dd></div>
+          </dl>
+        </div>
+
+        <div className={pr.preguntas}>
+          <h3 className={pr.subtitulo}>Preguntas frecuentes</h3>
+          {PREGUNTAS.map((q) => (
+            <details key={q.p} className={pr.pregunta}>
+              <summary>{q.p}</summary>
+              <p>{q.r}</p>
+            </details>
+          ))}
+          <div className={pr.pronto}>
+            <h4>Próximamente</h4>
+            <ul>{PRONTO.map((x) => <li key={x}><span className={pr.chipPronto}>Próximamente</span>{x}</li>)}</ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Cierre() {
   return (
     <section className={`${s.seccion} ${s.cierreFinal}`} aria-labelledby="t-cierre" data-revelar="">
@@ -625,6 +703,7 @@ export function Presentacion() {
         <Excel />
         <Equipo />
         <NoHace />
+        <Precios />
         <Cierre />
       </main>
       <Pie />

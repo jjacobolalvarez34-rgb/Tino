@@ -10,7 +10,7 @@ export function Calculadora() {
   const [fundador, setFundador] = useState(false);
   return (
     <section className={s.calculadora} aria-labelledby="t-calcular">
-      <h2 id="t-calcular" className={s.subtitulo}>¿Cuánto sería con sus puntos?</h2>
+      <h3 id="t-calcular" className={s.subtitulo}>¿Cuánto sería con sus puntos?</h3>
       <div className={s.controles}>
         <label className={s.campo} htmlFor="c-puntos">
           <span>Puntos de venta: <b className={s.num}>{puntos}</b></span>

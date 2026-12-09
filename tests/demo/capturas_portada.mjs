@@ -1,7 +1,7 @@
-// Capturas de la página pública (portada y /precios) a 390 y 1440 px, con y sin «reducir
-// movimiento». Revisa lo del bloque B: que «Causa probable» y «Buscando la causa…» no queden
-// encimados, que el resaltado del cierre esté en el punto del descuadre y que /precios muestre
-// los tres planes.
+// Capturas de la página pública (portada con su sección de precios) a 390 y 1440 px, con y sin
+// «reducir movimiento». Revisa lo del bloque B: que «Causa probable» y «Buscando la causa…» no queden
+// encimados, que el resaltado del cierre esté en el punto del descuadre, que la sección de precios
+// muestre los tres planes y que la dirección vieja /precios lleve a esa sección.
 // Uso: node tests/demo/capturas_portada.mjs <carpeta de salida>
 import { abrir, espera } from "./navegador.mjs";
 
@@ -33,14 +33,20 @@ try {
       revisar(!(await n.js(encimados)), `(${sufijo}) «Buscando la causa…» y «Causa probable» no quedan encimados`);
       await n.foto(salida, `descuadres-${sufijo}`, false);
       if (!reducir) {
-        await n.ir("/precios", 5000);
-        const t = await n.texto();
+        await n.ir("/precios", 6000);
+        const donde = await n.js(`location.pathname + location.hash`);
+        revisar(donde === "/#precios", `(${sufijo}) la dirección vieja /precios lleva a la sección de precios (${donde})`);
+        await n.js(`document.getElementById("precios").scrollIntoView(); true`);
+        await espera(1500);
+        const t = await n.js(`document.getElementById("precios").innerText`);
         revisar(/Equipo/.test(t) && /30\.000/.test(t) && /Caja/.test(t) && /45\.000/.test(t) && /Completo/.test(t) && /65\.000/.test(t),
-          `(${sufijo}) /precios muestra Equipo 30.000, Caja 45.000 y Completo 65.000`);
-        const visibles = await n.js(`[...document.querySelectorAll("h2,h3")].filter((h) => /^(Equipo|Caja|Completo)$/.test(h.textContent.trim()))
+          `(${sufijo}) la sección de precios muestra Equipo 30.000, Caja 45.000 y Completo 65.000`);
+        const visibles = await n.js(`[...document.querySelectorAll("#precios h3")].filter((h) => /^(Equipo|Caja|Completo)$/.test(h.textContent.trim()))
           .filter((h) => { const r = h.getBoundingClientRect(); return r.width > 0 && getComputedStyle(h).visibility !== "hidden"; }).length`);
-        revisar(visibles >= 3, `(${sufijo}) los tres planes se ven en la página (${visibles})`);
-        await n.foto(salida, `precios-${sufijo}`);
+        revisar(visibles >= 3, `(${sufijo}) los tres planes se ven en la sección (${visibles})`);
+        const enlace = await n.js(`[...document.querySelectorAll("header a")].some((a) => a.getAttribute("href") === "#precios")`);
+        revisar(enlace, `(${sufijo}) el menú lleva a #precios, sin salir de la portada`);
+        await n.foto(salida, `precios-${sufijo}`, false);
       }
     }
   }

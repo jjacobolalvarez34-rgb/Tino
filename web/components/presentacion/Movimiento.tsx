@@ -62,7 +62,7 @@ export function Ventisca() {
       const href = enlace?.getAttribute("href") ?? "";
       if (!enlace || enlace.target === "_blank" || href === "#contenido") return;
       const interno = href.startsWith("#") && href.length > 1;
-      if (!interno && href !== "/precios") return;
+      if (!interno) return;
       const destino = interno ? document.getElementById(href.slice(1)) : null;
       if (interno && !destino) return;
       const principal = document.getElementById("contenido");

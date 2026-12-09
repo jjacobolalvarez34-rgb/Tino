@@ -1,17 +1,6 @@
-/* /precios con la dirección 2 (DESIGN.md §15): fondo cálido, ciruela en pocos lugares, cifras
-   grandes tabulares, pocas cajas. Usa los tokens de globals.css y marco.css. */
-.pagina{min-height:100vh;background:var(--color-fondo);color:var(--color-texto);display:flex;flex-direction:column}
-.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.cabecera{display:flex;align-items:center;justify-content:space-between;gap:var(--esp-4);padding:var(--esp-4) var(--esp-6);
-  max-width:1232px;width:100%;margin:0 auto}
-.logo{display:inline-flex;min-height:44px;align-items:center}
-.nav{display:flex;align-items:center;gap:var(--esp-4)}
-.nav > a:first-child{color:var(--color-texto-medio);font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
-.nav > a:first-child:hover{color:var(--color-marca)}
-.contenido{max-width:1232px;width:100%;margin:0 auto;padding:0 var(--esp-6);display:flex;flex-direction:column;gap:72px}
-.portada{padding-top:48px;display:flex;flex-direction:column;gap:var(--esp-3);max-width:760px}
-.antetitulo{font-size:15px;font-weight:700;color:var(--color-marca)}
-.titulo{font-size:48px;font-weight:800;letter-spacing:-.02em;line-height:1.08}
+/* Sección de precios de la portada (antes era la página /precios). Dirección 2 (DESIGN.md §15): ciruela en
+   pocos lugares, cifras grandes tabulares, pocas cajas. Usa los tokens de globals.css. */
+.bloque{display:flex;flex-direction:column;gap:56px}
 .principal{font-size:19px;color:var(--color-texto-medio);font-weight:600}
 .subtitulo{font-size:28px;font-weight:800;letter-spacing:-.01em}
 .num{font-variant-numeric:tabular-nums}
@@ -56,29 +45,14 @@
 .pregunta summary{cursor:pointer;font-weight:700;font-size:17px;padding:var(--esp-4) 0;min-height:44px;list-style-position:outside}
 .pregunta p{margin:0 0 var(--esp-4);color:var(--color-texto-medio);max-width:65ch}
 .pronto{margin-top:var(--esp-5);display:flex;flex-direction:column;gap:var(--esp-2)}
-.pronto h3{font-size:17px;font-weight:800}
+.pronto h4{font-size:17px;font-weight:800}
 .pronto ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--esp-2)}
 .pronto li{display:flex;align-items:center;gap:var(--esp-2);color:var(--color-texto-medio)}
 .chipPronto{font-size:12.5px;font-weight:700;background:var(--color-divisor);color:var(--color-texto);border-radius:999px;padding:3px 10px;white-space:nowrap}
 
-.cierre{display:flex;flex-direction:column;gap:var(--esp-3);align-items:flex-start;border-top:1px solid var(--color-borde);padding:48px 0}
-.acciones{display:flex;flex-wrap:wrap;gap:var(--esp-3)}
-.botonPrincipal,.botonSecundario{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;
-  font-weight:700;text-decoration:none;transition:background .15s,transform .15s}
-.botonPrincipal{background:var(--color-marca);color:#fff}
-.botonPrincipal:hover{background:var(--color-marca-hover)}
-.botonSecundario{border:1px solid var(--color-marca);color:var(--color-marca);background:var(--color-superficie)}
-.botonSecundario:hover{background:var(--color-marca-suave)}
-.botonPrincipal:active,.botonSecundario:active{transform:scale(.97)}
-.pagina :focus-visible{outline:2px solid var(--color-marca);outline-offset:2px;box-shadow:0 0 0 5px var(--color-foco)}
 
-.pie{margin-top:auto;display:flex;flex-wrap:wrap;gap:var(--esp-4);align-items:center;justify-content:space-between;
-  padding:var(--esp-6);max-width:1232px;width:100%;margin-left:auto;margin-right:auto;color:var(--color-texto-medio);font-size:14px}
 
 @media (max-width:900px){
   .planes,.resultados{grid-template-columns:1fr}
-  .titulo{font-size:34px}
-  .contenido{gap:56px;padding:0 var(--esp-5)}
-  .cabecera{padding:var(--esp-3) var(--esp-5)}
-  .nav > a:first-child{display:none}
+  .bloque{gap:44px}
 }
