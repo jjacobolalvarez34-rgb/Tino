@@ -432,6 +432,18 @@ Rumbo y orden: docs/PLAN.md §0.
 mucho (siguen solo ahí, nunca en demos ni commits); (2) se aprueba el diseño de roles configurables de
 docs/ROLES.md (D-066) y se construye; (3) la encargada también llena el registro del día (0018).
 
+### D-071 · Verificar transferencias en vivo con los avisos del banco
+9 dic 2026. Pedido de Jacobo para el piloto en Plaza Imperial: que el punto sepa en minutos si una
+transferencia llegó. Se construye como una **señal en vivo, aparte de la conciliación**: la asesora anota el
+valor en Caja › Verificar; un Apps Script en el Gmail del banco reenvía cada alerta a Tino (`/api/avisos`,
+con una clave por canal de la que la base solo guarda la huella); se emparejan solas solo si hay un único
+candidato del mismo valor en la ventana de minutos (⚑ T5–T7). Con duda, «por revisar» para quien confirma
+conciliaciones, a mano y con nota. El extracto sigue siendo lo único que confirma una transferencia.
+Por qué así: no depende de la llave de servicio ni de un bot de WhatsApp, funciona con poca señal (la pantalla
+pregunta cada 10 s solo lo del día del punto) y no inventa: lo que no se lee queda con su texto completo.
+Después: avisos por WhatsApp o Telegram, notificación con la pantalla cerrada, y SMS de Nequi y Daviplata
+(falta ver mensajes reales). Migración 0025.
+
 ## Pendientes
 
 ### P-002 · ¿Un usuario en varias empresas?

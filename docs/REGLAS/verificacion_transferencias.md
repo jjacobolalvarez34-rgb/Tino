@@ -11,7 +11,10 @@ Jacobo lo revisa: lo que lleva ⚑ todavía es un supuesto.
 | T1 | Días vecinos donde se busca una transferencia antes de decir que no llegó | 1 antes y 1 después | `empresa_config` (nuevo) |
 | T2 | Los pagos sin código (Nequi, PSE, interbancarios) se asignan a mano | Sí | Regla fija |
 | T3 | Un punto que anotó transferencias y no tiene ninguna en el banco, el mismo día que llegan pagos sin código, puede tener el QR cambiado | Sí | Regla fija |
-| T4 | Verificación en minutos con los correos del banco | Fase posterior | — |
+| T4 | Verificación en minutos con los correos del banco | Construida (en vivo, D-071) | — |
+| T5 | Un aviso puede llegar hasta estos minutos **antes** de que la asesora anote la transferencia | 30 | `empresa_config.transf_vivo_minutos_antes` |
+| T6 | …y hasta estos minutos **después** (el banco se demora) | 180 | `empresa_config.transf_vivo_minutos_despues` |
+| T7 | Minutos sin aviso para mostrar «✘ No ha llegado el aviso» | 15 | `empresa_config.transf_vivo_minutos_espera` |
 
 ## Cómo funciona hoy (fase 1, D-024)
 
@@ -58,10 +61,28 @@ Se revisa **a la mañana siguiente**, con dos fuentes:
 - Una transferencia sospechosa que aparece después en el extracto pasa a confirmada, con
   la nota "Confirmada por extracto después de sospecha".
 
-## Fase posterior: verificación en minutos
-Con acceso de solo lectura al buzón de avisos del banco, autorizado por escrito, Tino
-podría verificar en minutos y no al día siguiente (T4). Necesita correos reales para
-definir formato y tiempos. Daviplata y Nequi directos también van ahí.
+## En vivo: verificación en minutos (D-071, 0025)
+Es una **señal para el punto**, no la conciliación: nada pasa a confirmada sin el extracto.
+
+- **Lo anotado:** en Caja › Verificar, la asesora escribe el valor (y si quiere, el cliente) cuando el cliente
+  dice que transfirió.
+- **Lo que avisó el banco:** cada alerta del correo del banco, reenviada por un Apps Script del Gmail
+  (`web/public/avisos-gmail.gs`). Se guarda el texto completo y lo que Tino leyó: valor, quién pagó, cuenta.
+  Si no se entiende, queda «no aplica» con su texto. Compras y retiros no cuentan.
+- **Emparejar solo:** mismo valor, el aviso dentro de la ventana (T5, T6) y **una sola** transferencia
+  esperando que le sirva. El orden no importa: si el aviso llegó antes, al anotar queda «llegó» de una vez.
+- **Con duda:** si dos transferencias que esperan tienen el mismo valor, el aviso queda «por revisar» y lo
+  empareja a mano quien confirma conciliaciones, con nota. Un aviso cubre una sola transferencia.
+- **Lo que ve el punto:** ✔ Llegó (hora y quién pagó), ⏳ Esperando, ✘ No ha llegado el aviso (T7). Si el
+  aviso llega tarde, cambia sola a ✔. La asesora puede anular lo que anotó mal, con nota.
+- **Avisos sin pareja:** nadie anotó ese pago; los ve quien confirma conciliaciones y los empareja o los
+  descarta («no es de un cliente») con nota.
+
+## Fase posterior
+Avisos al celular con la pantalla cerrada (notificaciones o WhatsApp/Telegram). Daviplata y Nequi directos
+(SMS reenviados): falta ver mensajes reales para leer su formato.
+El acceso al buzón lo autoriza por escrito la dueña de la cuenta (el Apps Script corre en su Gmail y solo
+lee los correos del banco). Faltan correos reales de su banco para confirmar el formato y los tiempos.
 
 ## Casos de control
 Jacobo elige transferencias reales: varias normales, una que llegó al día siguiente, una

@@ -30,10 +30,17 @@ Hecho:
 - 0024: el freno de «siempre queda alguien que administre usuarios» fallaba al cambiar cualquier
   rol (miraba `old.rol_id`, que la tabla rol no tiene). Lo encontró la prueba de navegador.
   558 pruebas locales; `tests/demo/capturas_roles.mjs` 13/13 en tino-pruebas.
+- Verificar transferencias en vivo (D-071, 0025), para el piloto de Plaza Imperial: Caja › Verificar
+  (anotar, ✔/⏳/✘ con sonido, anular con nota), avisos sin pareja para quien confirma conciliaciones,
+  canales con clave, `/api/avisos` y el Apps Script `web/public/avisos-gmail.gs`. Lector probado con los
+  dos formatos conocidos de Bancolombia. 590 pruebas locales; `tests/demo/capturas_verificar.mjs` 9/9 en
+  tino-pruebas (celular). 0025 aplicada en pruebas y producción. Guía: docs/OPERACION/avisos-banco.md.
 Falta:
 - Jacobo, en Vercel (lo dejó para después): `CRON_SECRET`, `TINO_LATIDO_EXTRA` (producción),
   `SUPABASE_SERVICE_ROLE_KEY` y Sync fork. Sin eso el latido no corre.
-- Verificación de transferencias para el piloto de Plaza Imperial.
+- Piloto: la dueña activa las alertas por correo; crear su empresa y su canal, instalar el script y
+  probar con una transferencia real. Con correos reales, confirmar el lector y los tiempos ⚑ T5–T7.
+- Nequi y Daviplata (SMS): faltan mensajes reales. Avisos con la pantalla cerrada: después.
 - Paso 7 de roles (dejar `tiene_rol`/`rol_actual` como envoltorios): no urge, ya nada los usa.
 Dudas:
 - Ninguna nueva.

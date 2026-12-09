@@ -36,6 +36,7 @@ const PRINCIPAL = [
 // Caja tiene sus partes en pestañas (docs/MAPA.md): ya no van sueltas en Más.
 export const CAJA = [
   { ruta: "/caja", texto: "Día" },
+  { ruta: "/verificar", texto: "Verificar" },
   { ruta: "/caja/reportes", texto: "Reportes" },
   { ruta: "/resumen", texto: "Pendientes" },
   { ruta: "/transferencias", texto: "Transferencias" },
@@ -45,6 +46,7 @@ export const CAJA = [
 ];
 // Más: Caja (en el celular no está en la barra de abajo) y Configuración, lo que se pone una vez.
 const MAS = [
+  { grupo: "Caja", ruta: "/verificar", texto: "Verificar transferencias", icono: "transf" },
   { grupo: "Caja", ruta: "/caja", texto: "Caja del día y reportes", icono: "caja" },
   { grupo: "Configuración", ruta: "/puntos", texto: "Puntos de venta", icono: "tienda" },
   { grupo: "Configuración", ruta: "/productos", texto: "Productos", icono: "ventas" },
