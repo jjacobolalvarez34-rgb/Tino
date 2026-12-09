@@ -35,6 +35,10 @@ Hecho:
   canales con clave, `/api/avisos` y el Apps Script `web/public/avisos-gmail.gs`. Lector probado con los
   dos formatos conocidos de Bancolombia. 590 pruebas locales; `tests/demo/capturas_verificar.mjs` 9/9 en
   tino-pruebas (celular). 0025 aplicada en pruebas y producción. Guía: docs/OPERACION/avisos-banco.md.
+- Portada: los precios son una sección (ya no una página aparte; /precios lleva a /#precios) y hay un botón
+  «Usar la app» que lleva a /usar: instalar en el celular, en el computador (la misma web como app: manifiesto,
+  íconos y un trabajador mínimo, sin caché) o entrar por la web. El .exe sale solo si se define
+  NEXT_PUBLIC_TINO_EXE_URL. capturas_portada 16/16 y capturas_usar 9/9 (Chrome la da por instalable).
 Falta:
 - Jacobo, en Vercel (lo dejó para después): `CRON_SECRET`, `TINO_LATIDO_EXTRA` (producción),
   `SUPABASE_SERVICE_ROLE_KEY` y Sync fork. Sin eso el latido no corre.

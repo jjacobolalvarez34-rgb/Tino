@@ -1,0 +1,36 @@
+/* /usar: las tres formas de usar Tino. Tokens de globals.css (DESIGN.md §15): fondo cálido, ciruela en
+   pocos lugares, pocas cajas. */
+.pagina{min-height:100vh;display:flex;flex-direction:column}
+.cabecera{display:flex;align-items:center;justify-content:space-between;gap:var(--esp-4);padding:var(--esp-4) var(--esp-6);
+  max-width:1100px;width:100%;margin:0 auto}
+.logo{display:inline-flex;min-height:44px;align-items:center}
+.volver{color:var(--color-texto-medio);font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.volver:hover{color:var(--color-marca)}
+.contenido{max-width:1100px;width:100%;margin:0 auto;padding:24px var(--esp-6) 56px;display:flex;flex-direction:column;gap:var(--esp-5)}
+.titulo{font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1.08}
+.principal{font-size:18px;color:var(--color-texto-medio);font-weight:600;max-width:40em}
+.opciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--esp-5);margin-top:var(--esp-4)}
+.opcion{background:var(--color-superficie);border:1px solid var(--color-borde);border-radius:20px;padding:28px;
+  display:flex;flex-direction:column;gap:var(--esp-3);align-items:flex-start}
+.opcion h2{font-size:22px;font-weight:800}
+.opcion p{color:var(--color-texto-medio)}
+.icono{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;
+  background:var(--color-marca-suave);color:var(--color-marca)}
+.boton,.secundario{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;
+  font-weight:700;text-decoration:none;font-size:16px;cursor:pointer;margin-top:auto;transition:background .15s,transform .15s}
+.boton{background:var(--color-marca);color:#fff;border:0}
+.boton:hover{background:var(--color-marca-hover)}
+.secundario{border:1px solid var(--color-marca);color:var(--color-marca);background:var(--color-superficie)}
+.secundario:hover{background:var(--color-marca-suave)}
+.boton:active,.secundario:active{transform:scale(.97)}
+.pasos{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--color-texto)}
+.listo{color:var(--ok);font-weight:700}
+.nota{font-size:14px;color:var(--color-texto-medio)}
+.pagina :focus-visible{outline:2px solid var(--color-marca);outline-offset:2px;box-shadow:0 0 0 5px var(--color-foco)}
+@media (prefers-reduced-motion:reduce){.boton,.secundario{transition:none}}
+@media (max-width:900px){
+  .opciones{grid-template-columns:1fr}
+  .titulo{font-size:34px}
+  .contenido{padding:16px var(--esp-5) 48px}
+  .cabecera{padding:var(--esp-3) var(--esp-5)}
+}

@@ -397,6 +397,17 @@
   border-bottom: 1px solid var(--divisor);
 }
 
+/* En el celular la cabecera solo lleva «Usar la app»: «Ir a la demo» sigue en la portada. */
+.soloAncho {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .soloAncho {
+    display: contents;
+  }
+}
+
 .cabeceraFila {
   display: flex;
   align-items: center;

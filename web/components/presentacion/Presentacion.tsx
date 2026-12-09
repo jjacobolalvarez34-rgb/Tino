@@ -33,11 +33,25 @@ import pr from "./precios.module.css";
 const v = (variables: Record<string, string | number>) => variables as CSSProperties;
 const pesos = (n: number) => formatear(n, "pesos");
 
-// "Ir a la demo": abre la pantalla de entrada del programa en otra pestaña. Quien no tenga
-// usuario se queda ahí.
-function BotonDemo({ variante = "principal" }: { variante?: "principal" | "grande" | "secundario" }) {
+// "Usar la app": las tres formas de usar Tino (celular, computador o web), en /usar.
+function BotonApp({ variante = "principal" }: { variante?: "principal" | "grande" | "secundario" }) {
   const clase =
     variante === "grande" ? `${s.boton} ${s.grande}` : variante === "secundario" ? `${s.boton} ${s.secundario}` : s.boton;
+  return (
+    <a href="/usar" className={clase}>
+      Usar la app
+      <Icono nombre="smartphone" tamano={18} />
+    </a>
+  );
+}
+
+// "Ir a la demo": abre la pantalla de entrada del programa en otra pestaña. Quien no tenga
+// usuario se queda ahí.
+function BotonDemo({ variante = "principal" }: { variante?: "principal" | "grande" | "secundario" | "grandeSecundario" }) {
+  const clase =
+    variante === "grande" ? `${s.boton} ${s.grande}`
+    : variante === "grandeSecundario" ? `${s.boton} ${s.grande} ${s.secundario}`
+    : variante === "secundario" ? `${s.boton} ${s.secundario}` : s.boton;
   return (
     <a href="/entrar" target="_blank" rel="noopener" className={clase}>
       Ir a la demo
@@ -111,7 +125,8 @@ function Cabecera() {
           <a href="#precios">Precios</a>
         </nav>
         <BotonSonido />
-        <BotonDemo variante="secundario" />
+        <span className={s.soloAncho}><BotonDemo variante="secundario" /></span>
+        <BotonApp />
       </div>
       <Avance />
     </header>
@@ -144,7 +159,8 @@ function Portada() {
             que necesita atención.
           </p>
           <div className={`${s.acciones} ${s.entra}`} style={v({ "--d": "620ms" })}>
-            <BotonDemo variante="grande" />
+            <BotonApp variante="grande" />
+            <BotonDemo variante="grandeSecundario" />
             <a href="#conciliar" className={s.botonTexto}>
               Ver cómo concilia
               <Icono nombre="arrow-down" tamano={18} />

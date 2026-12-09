@@ -3,6 +3,13 @@
 import type { ReactNode } from "react";
 
 const TRAZOS: Record<string, ReactNode> = {
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+      <path d="M2 12h20" />
+    </>
+  ),
   "external-link": (
     <>
       <path d="M15 3h6v6" />
