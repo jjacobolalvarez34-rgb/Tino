@@ -279,6 +279,38 @@ function AvisosSinPareja({ puntos, recargar }: { puntos: Record<string, string>;
   );
 }
 
+// Lo que la dueña necesita para conectar su correo sola: el programa ya armado con la dirección de
+// Tino y la clave del canal, y los pasos en orden. La clave se ve una sola vez.
+function ProgramaListo({ clave, alCerrar }: { clave: string; alCerrar: () => void }) {
+  const { avisar } = useMarco();
+  const [programa, setPrograma] = useState("");
+  useEffect(() => {
+    fetch("/avisos-gmail.gs").then((r) => r.text()).then((texto) => setPrograma(texto
+      .replace("'https://SU-TINO.vercel.app'", `'${window.location.origin}'`)
+      .replace("'tino_PEGUE_AQUI_LA_CLAVE'", `'${clave}'`))).catch(() => setPrograma(""));
+  }, [clave]);
+  const copiar = (texto: string, ok: string) => navigator.clipboard.writeText(texto).then(() => avisar(ok), () => avisar("No se pudo copiar: selecciónelo y cópielo a mano."));
+  return (
+    <div className="nota ok" role="status"><span className="cuerpo">
+      <b>Listo. Ahora, desde un computador, en la cuenta de Gmail donde llegan las alertas del banco:</b>
+      <ol className="pequeno" style={{ margin: 0, paddingLeft: 20, display: "flex", flexDirection: "column", gap: 4 }}>
+        <li>Toque «Copiar el programa» (ya lleva la dirección de Tino y su clave).</li>
+        <li>Abra <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a> con esa cuenta: se abre un proyecto nuevo.</li>
+        <li>Borre lo que trae, pegue el programa y guarde (el ícono del disquete).</li>
+        <li>Arriba, elija «instalar» y toque «Ejecutar». Google pide permiso para leer el correo: acéptelo.</li>
+        <li>Haga una transferencia pequeña a su cuenta: en uno o dos minutos, aquí abajo cambia «Último aviso».</li>
+      </ol>
+      <span className="pequeno">Su clave: <code className="m-clave" style={{ wordBreak: "break-all" }}>{clave}</code></span>
+      <span className="pequeno">La clave se muestra solo esta vez. Si se pierde, conecte otro correo y apague este.</span>
+      <span className="m-compromiso-acciones">
+        <button className="boton compacto" disabled={!programa} onClick={() => copiar(programa, "Programa copiado: péguelo en script.google.com")}><Icono id="copiar" />Copiar el programa</button>
+        <button className="boton secundario compacto" onClick={() => copiar(clave, "Clave copiada")}>Copiar solo la clave</button>
+        <button className="boton texto compacto" onClick={alCerrar}>Ya lo instalé</button>
+      </span>
+    </span></div>
+  );
+}
+
 type Canal = { id: string; nombre: string; tipo: string; activo: boolean; ultimo_aviso_en: string | null; punto_id: string | null };
 
 // Para quien configura la empresa: por dónde llegan los avisos (el Gmail del banco).
@@ -311,17 +343,7 @@ function Canales({ puntos }: { puntos: Record<string, string> }) {
     <section aria-labelledby="canales">
       <h2 id="canales" className="m-mas-grupo">Correo del banco</h2>
       <p className="m-contexto">De dónde salen los avisos: el correo donde el banco manda las alertas de cada pago recibido. Un pequeño programa de Google (Apps Script) los reenvía a Tino cada minuto.</p>
-      {clave && (
-        <div className="nota ok" role="status"><span className="cuerpo">
-          <b>Clave del canal (se muestra una sola vez)</b>
-          <code className="m-clave" style={{ wordBreak: "break-all" }}>{clave}</code>
-          <span className="pequeno">En la cuenta de Gmail donde llegan las alertas: entre a script.google.com, cree un proyecto, pegue el programa de <a href="/avisos-gmail.gs" target="_blank" rel="noopener">avisos-gmail.gs</a>, ponga esta clave donde dice CLAVE y corra «instalar». Si se pierde, cree otro canal y apague este.</span>
-          <span className="m-compromiso-acciones">
-            <button className="boton compacto" onClick={() => navigator.clipboard.writeText(clave).then(() => avisar("Clave copiada"), () => undefined)}><Icono id="copiar" />Copiar</button>
-            <button className="boton secundario compacto" onClick={() => setClave("")}>Ya la guardé</button>
-          </span>
-        </span></div>
-      )}
+      {clave && <ProgramaListo clave={clave} alCerrar={() => setClave("")} />}
       {canales && canales.length > 0 && (
         <ul className="m-lista">
           {canales.map((c) => (

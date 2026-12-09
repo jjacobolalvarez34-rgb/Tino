@@ -46,7 +46,12 @@ try {
   await n.tocar("button", "Crear y ver la clave"); await espera(3000);
   const clave = await n.js(`document.querySelector("code.m-clave")?.textContent ?? ""`);
   revisar(/^tino_[0-9a-f]{64}$/.test(clave), "Crear el canal muestra la clave una vez");
-  await n.tocar("button", "Ya la guardé"); await espera(300);
+  t = await n.texto();
+  revisar(tiene(t, "Copiar el programa", "script.google.com", "instalar"), "Con la clave salen los pasos para conectar el correo sola");
+  const gs = await (await fetch("http://localhost:6002/avisos-gmail.gs")).text();
+  revisar(gs.includes("'https://SU-TINO.vercel.app'") && gs.includes("'tino_PEGUE_AQUI_LA_CLAVE'") && gs.includes("function instalar"),
+          "El programa tiene las marcas que Tino reemplaza por la dirección y la clave");
+  await n.tocar("button", "Ya lo instalé"); await espera(300);
 
   // El Apps Script manda el aviso
   let r = await mandar("tino_" + "0".repeat(64), "robot-falso-" + sello, "x $1.000");

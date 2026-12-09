@@ -444,6 +444,14 @@ pregunta cada 10 s solo lo del día del punto) y no inventa: lo que no se lee qu
 Después: avisos por WhatsApp o Telegram, notificación con la pantalla cerrada, y SMS de Nequi y Daviplata
 (falta ver mensajes reales). Migración 0025.
 
+### D-072 · El piloto de verificación en vivo es con Milagros, en Plaza Imperial
+9 dic 2026. Jacobo: el punto es Plaza Imperial (P01) y la empresa es Milagros, una distribuidora de
+Milagros. Se usa la empresa que ya está en tino-pruebas (sus datos reales siguen solo ahí; ajusta D-069 para
+este piloto). La idea es que la dueña haga sola lo de su empresa: conectar el correo del banco (Tino le da el
+programa ya armado), ajustar roles y, cuando Vercel tenga la llave de servicio, crear usuarios. Hallazgo: el rol
+«Responsable de punto» no tiene «Registrar lo del día en caja», que es lo que pide Verificar para anotar; lo
+decide la dueña en Configuración › Roles.
+
 ## Pendientes
 
 ### P-002 · ¿Un usuario en varias empresas?

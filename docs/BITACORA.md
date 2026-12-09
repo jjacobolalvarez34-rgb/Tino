@@ -38,8 +38,10 @@ Hecho:
 Falta:
 - Jacobo, en Vercel (lo dejó para después): `CRON_SECRET`, `TINO_LATIDO_EXTRA` (producción),
   `SUPABASE_SERVICE_ROLE_KEY` y Sync fork. Sin eso el latido no corre.
-- Piloto: la dueña activa las alertas por correo; crear su empresa y su canal, instalar el script y
-  probar con una transferencia real. Con correos reales, confirmar el lector y los tiempos ⚑ T5–T7.
+- Piloto (D-072, Milagros · Plaza Imperial): la dueña activa las alertas por correo, conecta el correo
+  sola (Caja › Verificar › Correo del banco: Tino le da el programa ya armado) y le da a la responsable de
+  Plaza Imperial el permiso «Registrar lo del día en caja» (Configuración › Roles). Probar con una
+  transferencia real. Con correos reales, confirmar el lector y los tiempos ⚑ T5–T7.
 - Nequi y Daviplata (SMS): faltan mensajes reales. Avisos con la pantalla cerrada: después.
 - Paso 7 de roles (dejar `tiene_rol`/`rol_actual` como envoltorios): no urge, ya nada los usa.
 Dudas:
