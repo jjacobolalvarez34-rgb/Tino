@@ -12,6 +12,13 @@ export type DiaPunto = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Libre = Record<string, any>;
 
+// El último día que tiene algo (Excel o caja registrada) antes de «antes de»: para no dejar a nadie
+// mirando un día vacío.
+export async function ultimoDiaConDatos(antesDe: string): Promise<string | null> {
+  const { data } = await base().from("v_jornada").select("fecha").lt("fecha", antesDe).order("fecha", { ascending: false }).limit(1);
+  return (data?.[0] as { fecha?: string } | undefined)?.fecha ?? null;
+}
+
 export async function dia(fecha: string): Promise<DiaPunto[]> {
   const [puntos, jornadas, transf, causas] = await Promise.all([
     leer<Libre>("punto_venta", "id,codigo,nombre,tipo", [["activo", "eq", "true"]], "codigo"),

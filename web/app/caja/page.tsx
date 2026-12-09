@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Marco, useMarco } from "@/components/Marco";
 import { Icono } from "@/components/Iconos";
 import { Tabla } from "@/components/Tabla";
-import { cerrar, desbloquear, dia, type DiaPunto } from "@/lib/caja";
+import { cerrar, desbloquear, dia, ultimoDiaConDatos, type DiaPunto } from "@/lib/caja";
 import { ayer, correrDias, fecha, fechaHora, pesos } from "@/lib/formato";
 import { hoy } from "@/lib/equipo";
 
@@ -24,6 +24,9 @@ function Cuadre({ f }: { f: DiaPunto }) {
   return <span className="chip c-esp">— Sin revisar</span>;
 }
 
+// ¿Hay algo de este punto este día? (Excel o caja registrada, o transferencias)
+const tieneAlgo = (f: DiaPunto) => !!f.jornada_id || f.transf.llegaron + f.transf.no + f.transf.confirmar + f.transf.esperando > 0;
+
 function Caja() {
   const { yo, avisar, version, puede } = useMarco();
   const [dia_, setDia] = useState(ayer());
@@ -32,10 +35,15 @@ function Caja() {
   const [abriendo, setAbriendo] = useState<string | null>(null);
   const [nota, setNota] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  const [ultimo, setUltimo] = useState<string | null>(null);
 
   const ver = useCallback(() => {
-    setFilas(null); setError("");
-    dia(dia_).then(setFilas).catch((e) => setError(textoDeError(e)));
+    setFilas(null); setError(""); setUltimo(null);
+    dia(dia_).then((f) => {
+      setFilas(f);
+      // Día vacío: se busca el último con datos para ofrecerlo.
+      if (!f.some(tieneAlgo)) ultimoDiaConDatos(dia_).then(setUltimo).catch(() => undefined);
+    }).catch((e) => setError(textoDeError(e)));
   }, [dia_]);
   useEffect(() => { ver(); }, [ver, version]);
 
@@ -56,8 +64,12 @@ function Caja() {
     finally { setOcupado(false); }
   }
 
+  const conAlgo = (filas ?? []).filter(tieneAlgo);
+  const sinDatos = (filas ?? []).filter((f) => !tieneAlgo(f));
   const conVenta = (filas ?? []).filter((f) => f.venta != null);
   const venta = conVenta.reduce((s, f) => s + (f.venta ?? 0), 0);
+  // Un día que el motor todavía no revisó no es «$ 0 de descuadre»: es «falta revisar».
+  const sinRevisar = conVenta.filter((f) => !["cuadra", "explicado", "sin_explicar"].includes(f.estado_motor ?? "")).length;
   const descuadre = conVenta.filter((f) => f.estado_motor === "sin_explicar").reduce((s, f) => s + (f.descuadre ?? 0), 0);
   const cerrados = (filas ?? []).filter((f) => f.estado && f.estado !== "abierta").length;
   const noLlegaron = (filas ?? []).reduce((s, f) => s + f.transf.no, 0);
@@ -68,7 +80,7 @@ function Caja() {
         <h1>Caja</h1>
         <div className="m-periodo" role="group" aria-label="Día">
           <button className="m-icono-boton" onClick={() => setDia(correrDias(dia_, -1))} aria-label="Día anterior"><Icono id="izquierda" /></button>
-          <span className="m-periodo-texto">{fecha(dia_)}</span>
+          <span className="m-periodo-texto">{dia_ === hoy() ? "Hoy · " : dia_ === ayer() ? "Ayer · " : ""}{fecha(dia_)}</span>
           <button className="m-icono-boton" onClick={() => setDia(correrDias(dia_, 1))} aria-label="Día siguiente"
             disabled={dia_ >= hoy()}><Icono id="derecha" /></button>
           <input type="date" aria-label="Ir a una fecha" value={dia_} max={hoy()} onChange={(e) => e.target.value && setDia(e.target.value)} />
@@ -76,19 +88,30 @@ function Caja() {
       </header>
       {error && <div className="nota mal" role="alert"><b>{error}</b></div>}
       {!filas && !error && <div className="m-esqueleto" style={{ height: 200 }} />}
-      {filas && (<>
+      {filas && conAlgo.length === 0 && (
+        <div className="m-tarjeta-suave m-vacio">
+          <b>{dia_ === hoy() ? "Hoy" : dia_ === ayer() ? "Ayer" : `El ${fecha(dia_)}`} todavía no hay nada en caja.</b>
+          <p style={{ color: "var(--color-texto-medio)" }}>Cada punto aparece aquí cuando se sube su Excel del día, el extracto del banco o el reporte de los datáfonos. Para saber en el momento si una transferencia llegó, use <Link className="m-enlace" href="/verificar">Verificar</Link>.</p>
+          <div className="m-compromiso-acciones">
+            {ultimo && <button className="boton secundario" onClick={() => setDia(ultimo)}>Ver el último día con datos ({fecha(ultimo)})</button>}
+            {puede("subir_archivos") && <Link className="boton" style={{ textDecoration: "none" }} href="/archivos"><Icono id="subir" />Subir archivos</Link>}
+          </div>
+        </div>
+      )}
+      {filas && conAlgo.length > 0 && (<>
         <div className="m-cifras">
           <div className="m-cifra">
             <span className="m-cifra-valor num">{conVenta.length ? pesos(venta) : "—"}</span>
-            <span className="m-cifra-contexto">{conVenta.length ? `vendidos en ${conVenta.length} de ${filas.length} puntos` : "Todavía no hay Excel ni cierre de este día"}</span>
+            <span className="m-cifra-contexto">{conVenta.length ? `vendidos en ${conVenta.length} de ${filas.length} puntos` : "Todavía no hay venta de este día"}</span>
           </div>
           <div className="m-cifra">
-            <span className={"m-cifra-valor m-cifra-media num" + (descuadre ? " t-mal" : "")}>{descuadre ? pesos(descuadre) : "$ 0"}</span>
-            <span className="m-cifra-contexto">en descuadres sin explicar{noLlegaron ? ` · ${noLlegaron} transferencia(s) no llegaron` : ""}</span>
+            <span className={"m-cifra-valor m-cifra-media num" + (descuadre ? " t-mal" : "")}>{descuadre ? pesos(descuadre) : conVenta.length && sinRevisar < conVenta.length ? "$ 0" : "—"}</span>
+            <span className="m-cifra-contexto">{conVenta.length && sinRevisar === conVenta.length ? "descuadres: el día todavía no se ha revisado"
+              : `en descuadres sin explicar${sinRevisar ? ` · ${sinRevisar} ${sinRevisar === 1 ? "punto" : "puntos"} sin revisar` : ""}`}{noLlegaron ? ` · ${noLlegaron} transferencia(s) no llegaron` : ""}</span>
           </div>
           <div className="m-cifra">
             <span className="m-cifra-valor m-cifra-media num">{cerrados} de {filas.filter((f) => f.jornada_id).length}</span>
-            <span className="m-cifra-contexto">días cerrados</span>
+            <span className="m-cifra-contexto">puntos con el día cerrado</span>
           </div>
         </div>
         {abiertos.length > 0 && (
@@ -97,7 +120,7 @@ function Caja() {
             <Icono id="chulo" />{abiertos.length === 1 ? "Cerrar el día" : `Cerrar los ${abiertos.length} días abiertos`}
           </button>
         )}
-        <Tabla titulo={`Caja del ${fecha(dia_)}`} avisar={avisar} clave={(f) => f.punto_id} filas={filas} columnas={[
+        <Tabla titulo={`Caja del ${fecha(dia_)}`} avisar={avisar} clave={(f) => f.punto_id} filas={conAlgo} columnas={[
           { clave: "punto", titulo: "Punto", valor: (f) => f.punto },
           { clave: "venta", titulo: "Venta", tipo: "pesos", valor: (f) => f.venta, total: "suma" },
           { clave: "cuadre", titulo: "Cuadre", valor: (f) => f.estado_motor, mostrar: (f) => <Cuadre f={f} /> },
@@ -134,6 +157,7 @@ function Caja() {
               );
             } },
         ]} />
+        {sinDatos.length > 0 && <p className="m-contexto">Sin datos este día: {sinDatos.map((f) => f.punto).join(", ")}.</p>}
         <p className="m-contexto">Un día cerrado no recibe caja, pagos ni ventas nuevas y no se le deshace un archivo. Se puede cerrar con descuadres abiertos: queda marcado. Desbloquear lo hacen el dueño o la encargada, con nota.</p>
       </>)}
     </>

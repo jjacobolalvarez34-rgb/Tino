@@ -386,3 +386,4 @@ span.t-ok svg.icono,span.t-mal svg.icono{width:16px;height:16px;vertical-align:-
 [aria-expanded="true"] > .m-girar{transform:rotate(90deg)}
 @media (prefers-reduced-motion:reduce){.m-girar{transition:none}}
 .m-ver-como{display:flex;align-items:center;justify-content:space-between;gap:var(--esp-3);flex-wrap:wrap}
+.m-vacio{display:flex;flex-direction:column;gap:var(--esp-3);align-items:flex-start;max-width:720px}
