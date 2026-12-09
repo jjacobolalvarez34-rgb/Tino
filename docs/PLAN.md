@@ -14,7 +14,7 @@ depender del Excel de un cliente y pasa a **ser** lo que el cliente usa todos lo
 
 | Cara | Para quién | Dónde | Qué hace | Estado |
 |---|---|---|---|---|
-| **Administración** | Dueño, encargada, finanzas, líder | Web (computador y celular) | Hoy, Equipo y formación, Ventas y reportes, Caja y conciliación, Configuración | ✅ funciona (tino-pruebas); falta producción |
+| **Administración** | Dueño, encargada, finanzas, líder | Web (computador y celular) | Hoy, Equipo y formación, Ventas y reportes, Caja y conciliación, Configuración | ✅ funciona, en producción desde el 9 dic 2026 |
 | **Vender** (facturas) | Asesoras en puntos con computador | Web | Vender y cobrar, facturar por el programa de facturación del cliente (D-063), inventario del día, cuadre de caja y cierre | ⏳ por construir |
 | **App** | Asesoras en el celular | App instalable que funciona sin internet | Lo mismo que Vender, guardado en el celular y sincronizado con la base (docs/PLAN_APP_MOVIL.md) | ⏳ por construir |
 
@@ -33,13 +33,16 @@ números). Los lectores de Excel se quedan para **traer la historia** de un clie
   arreglo llega a las tres caras.
 
 **Orden para salir a buscar clientes:**
-1. **Producción lista** (lo de Jacobo: conexión de producción, variable de Vercel, Site URL de Auth) y aplicar 0012–0015.
-2. **Kit de venta:** la demo con datos inventados, la portada, /precios, el instructivo y videos tutoriales de cada sección (al final de todo, pedido de Jacobo).
-3. **Administración completa:** los 4 reportes de docs/MAPA.md, ordenar el menú y Configuración, catálogo de productos con secciones.
-4. **Vender (web):** venta, cobro por medio de pago, inventario del día, cuadre de caja y cierre en Tino; factura por Siigo (u otro programa del cliente) cuando haya empresa de pruebas.
-5. **App:** Vender instalable y sin internet, con sincronización y choques sin pisarse.
-6. **Roles configurables** (docs/ROLES.md) cuando un cliente lo necesite.
-7. Unificar los demás proyectos de Jacobo dentro de Tino (por ejemplo, el conciliador de Redil como un banco más, D-060).
+1. ✅ **Producción lista**: 0001–0025 aplicadas y verificadas (9 dic). Falta lo de Jacobo: variables de Vercel
+   (`SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `TINO_LATIDO_EXTRA`) y Site URL de Auth.
+2. 🟡 **Kit de venta:** ✅ demo con datos inventados, portada con precios, instructivo, «Usar la app» (/usar).
+   ⏳ Videos tutoriales de cada sección (al final de todo, pedido de Jacobo).
+3. ✅ **Administración completa:** los 4 reportes de docs/MAPA.md, menú y Configuración ordenados, catálogo con secciones.
+   Además: verificar transferencias en vivo (D-071), piloto en Plaza Imperial (D-072).
+4. ⏳ **Vender (web):** venta, cobro por medio de pago, inventario del día, cuadre de caja y cierre en Tino; factura por Siigo (u otro programa del cliente) cuando haya empresa de pruebas.
+5. 🟡 **App:** la web ya se instala como app (PWA, sin caché). Falta Vender instalable y sin internet, con sincronización y choques sin pisarse.
+6. ✅ **Roles configurables** (docs/ROLES.md): hechos en base y web (9 dic).
+7. ⏳ Unificar los demás proyectos de Jacobo dentro de Tino (por ejemplo, el conciliador de Redil como un banco más, D-060).
 
 Lo de las fases de abajo que nombra a Milagros queda como historia; vale el orden de esta sección.
 
